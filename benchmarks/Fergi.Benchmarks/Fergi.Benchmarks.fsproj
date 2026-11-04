@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Workload.fs" />
+    <Compile Include="FnodeBenchmarks.fs" />
+    <Compile Include="MappingBenchmarks.fs" />
+    <Compile Include="FilesBenchmarks.fs" />
+    <Compile Include="CliBenchmarks.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fergi/Fergi.fsproj" />
+    <ProjectReference Include="../../src/Fergi.Jsonata/Fergi.Jsonata.fsproj" />
+    <ProjectReference Include="../../src/Fergi.Cli/Fergi.Cli.fsproj" />
+    <ProjectReference Include="../../src/Fnode.Yaml/Fnode.Yaml.fsproj" />
+    <ProjectReference Include="../../src/Fnode.Json/Fnode.Json.fsproj" />
+  </ItemGroup>
+</Project>

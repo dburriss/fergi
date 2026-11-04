@@ -7,6 +7,9 @@
     <Project Path="src/Fnode.Yaml/Fnode.Yaml.fsproj" />
     <Project Path="src/Fnode/Fnode.fsproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Fergi.Benchmarks/Fergi.Benchmarks.fsproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Fergi.Cli.Tests/Fergi.Cli.Tests.fsproj" />
     <Project Path="tests/Fergi.Jsonata.Tests/Fergi.Jsonata.Tests.fsproj" />

@@ -67,3 +67,6 @@ node_modules/
 *.generated.fs
 tests/jsonata-conformance/observed/
 tests/mapping-schema/observed/
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/

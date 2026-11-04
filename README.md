@@ -106,6 +106,7 @@ message and, for files, the line and column. For a step-by-step version see the
 - [Spike findings](docs/fergi-spike.md)
 
 ### Project
+- [benchmarks/README.md](benchmarks/README.md): BenchmarkDotNet suites for parsing, mapping, files and the CLI
 - [STATUS.md](STATUS.md): current state and what is next
 - [CHANGELOG.md](CHANGELOG.md)
 
@@ -116,3 +117,11 @@ message and, for files, the line and column. For a step-by-step version see the
 - `src/Fergi`: selectors, merge, patch, mappings and the computation expressions.
 - `src/Fergi.Jsonata`: optional JSONata expressions (.NET only, a spike).
 - `src/Fergi.Cli`: the `fergi` command.
+
+## Performance
+
+`benchmarks/Fergi.Benchmarks` has BenchmarkDotNet suites for the document parsers, the mapping engine, mappings
+over files and the CLI (in process and as a cold process). On an Apple M5 Pro a mapping over two small documents
+runs in about 16 µs in memory and about 85 µs from files; a `fergi run` process takes about 135 ms, nearly all of
+it process start. Run them with `dotnet run -c Release --project benchmarks/Fergi.Benchmarks`; details and a
+full sample are in [benchmarks/README.md](benchmarks/README.md).

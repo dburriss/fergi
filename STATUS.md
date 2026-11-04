@@ -27,6 +27,7 @@ Last verified: 2026-10-28 on the `Flexi.Json` 0.1.0 and `Flexi.Yaml` 0.1.0 packa
 | `src/Fergi.Cli` | The command line (`Fergi.Cli`, .NET only, Argu, structured like eru's CLI): `validate <mapping>` and `run <mapping> -i [name=]file -l name=file/glob -o file [--dry-run]`, JSONata registered. See `DECISIONS.md` |
 | `src/Fergi.Jsonata` | **Spike, .NET only.** Registers a `jsonata` function (`Jsonata.Net.Native`) for `Rule.Compute`. There are no Fable (JS or Python) bindings yet. See `docs/jsonata.md` |
 | `tests/*` | Unit and property tests per project, `Fnode.Conformance` (shared YAML+JSON cases), `Fnode.Fable` (Fable harness), `Fergi.Tests` (includes the end-to-end billing case under `tests/Fergi.Tests/data/`) |
+| `benchmarks/Fergi.Benchmarks` | BenchmarkDotNet suites for the document parsers and printers, the mapping engine, mappings over files on disk and the CLI (in process and cold start). Not part of `dotnet test`; see `benchmarks/README.md` |
 | `tests/jsonata-conformance` | 90 JSONata expressions run through the .NET, JS and Python libraries with recorded expectations (73 portable, 17 divergent). `scripts/jsonata-conformance.sh` runs it |
 | `scripts/fable-test.sh` | Runs the shared test sources under Fable JS and Python (`js`, `python` or `all`) |
 
