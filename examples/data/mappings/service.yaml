@@ -1,0 +1,12 @@
+# One service on top of the org defaults. Run it once per file in examples/data/services/ with the GitHub Action's
+# for-each (docs/how-to/use-the-github-action.md), or by hand: fergi run service.yaml -i org.yaml -i service=services/auth.yaml -o out.yaml
+$schema: ../../../docs/mapping.schema.json
+version: 1
+inputs: [org, service]
+rules:
+  - layer: [org, service]
+  - copy: { from: "service:/name", to: /metadata/name }
+  - defaultTo: { to: /kind, value: service }
+ensure:
+  - name: has a name
+    jsonata: 'metadata.name != null'

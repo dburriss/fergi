@@ -77,7 +77,8 @@ kind: service
 `Fergi.run` returns the output documents keyed by the output name and writes nothing. Errors carry a code, a
 message and, for files, the line and column. For a step-by-step version see the
 [tutorial](docs/tutorials/first-mapping.md); to do the same without code, use the
-[CLI](docs/how-to/use-the-cli.md).
+[CLI](docs/how-to/use-the-cli.md) or the
+[GitHub Action](docs/how-to/use-the-github-action.md).
 
 ## Documentation
 
@@ -90,12 +91,14 @@ message and, for files, the line and column. For a step-by-step version see the
 - [Build one document from many files](docs/how-to/aggregate-files.md)
 - [Write and read mapping files](docs/how-to/use-mapping-files.md)
 - [Run a mapping from the command line](docs/how-to/use-the-cli.md)
+- [Run a mapping in GitHub Actions](docs/how-to/use-the-github-action.md)
 - [Use JSONata expressions](docs/how-to/use-jsonata.md)
 - [Build, test and release](docs/how-to/build-test-and-release.md)
 
 ### Reference
 - [Mapping and library API](docs/reference/mapping.md)
 - [CLI](docs/reference/cli.md)
+- [GitHub Action](docs/reference/github-action.md)
 - [Mapping file JSON Schema](docs/mapping.schema.json)
 
 ### Explanation
@@ -117,6 +120,7 @@ message and, for files, the line and column. For a step-by-step version see the
 - `src/Fergi`: selectors, merge, patch, mappings and the computation expressions.
 - `src/Fergi.Jsonata`: optional JSONata expressions (.NET only, a spike).
 - `src/Fergi.Cli`: the `fergi` command.
+- `action.yml`: the GitHub Action that runs a mapping in a workflow.
 
 ## Performance
 

@@ -1,0 +1,194 @@
+name: Action
+
+# Runs the action in this repo (`uses: ./`) over the example data. It installs the pinned Fergi.Tool from nuget.org.
+
+on:
+  push:
+    branches: [ "*" ]
+  pull_request:
+    branches: [ "*" ]
+
+permissions:
+  contents: read
+
+jobs:
+  # The pins in action.yml must exist: the tool on nuget.org, the mapping version in the schema.
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/check-action-pin.sh
+
+  test:
+    # macOS runs bash 3.2, so it covers the script's portability as well.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: A mapping file, in a working directory
+        id: file
+        uses: ./
+        with:
+          working-directory: examples/data
+          mapping-file: mappings/deploy.yaml
+          inputs: |
+            org=org.yaml
+            service=billing.yaml
+          output: ${{ runner.temp }}/single.yaml
+      - name: Check the mapping file output
+        env:
+          OUT: ${{ steps.file.outputs.output-path }}
+        run: |
+          test "$OUT" = "$RUNNER_TEMP/single.yaml"
+          grep -q "kind: service" "$OUT"
+          grep -q "contact: Ada Lovelace" "$OUT"
+
+      - name: An inline mapping with no version
+        id: inline
+        uses: ./
+        with:
+          mapping: |
+            inputs: [a]
+            rules:
+              - copy: { from: "a:/name", to: /n }
+          inputs: a=examples/data/services/auth.yaml
+          output: ${{ runner.temp }}/inline.json
+      - name: Check the inline output
+        run: |
+          grep -q '"n": "auth"' "$RUNNER_TEMP/inline.json"
+
+      - name: An input list
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/catalog.yaml
+          input-lists: services=examples/data/services/*.yaml
+          output: ${{ runner.temp }}/catalog.yaml
+      - name: Check the input list output
+        run: |
+          grep -q "name: auth" "$RUNNER_TEMP/catalog.yaml"
+          grep -q "name: catalog" "$RUNNER_TEMP/catalog.yaml"
+
+      - name: for-each, one run per file
+        id: each
+        uses: ./
+        with:
+          working-directory: examples/data
+          mapping-file: mappings/service.yaml
+          for-each: services/*.yaml
+          for-each-input: service
+          inputs: org=org.yaml
+          output: ${{ runner.temp }}/each/{name}.yaml
+      - name: Check the for-each outputs
+        env:
+          PATHS: ${{ steps.each.outputs.output-paths }}
+        run: |
+          test "$(printf '%s\n' "$PATHS" | wc -l | tr -d ' ')" = 3
+          for n in auth billing catalog; do
+            test -f "$RUNNER_TEMP/each/$n.yaml"
+            grep -q "name: $n" "$RUNNER_TEMP/each/$n.yaml"
+            printf '%s\n' "$PATHS" | grep -qx "$RUNNER_TEMP/each/$n.yaml"
+          done
+
+      - name: for-each with {dir}
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/service.yaml
+          for-each: examples/data/services/*.yaml
+          for-each-input: service
+          inputs: org=examples/data/org.yaml
+          output: ${{ runner.temp }}/tree/{dir}/{name}.json
+      - name: Check the folders are kept
+        run: test -f "$RUNNER_TEMP/tree/examples/data/services/auth.json"
+
+      - name: A dry run writes nothing
+        id: dry
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/service.yaml
+          for-each: examples/data/services/*.yaml
+          for-each-input: service
+          inputs: org=examples/data/org.yaml
+          output: ${{ runner.temp }}/dry/{name}.yaml
+          dry-run: "true"
+      - name: Check the dry run
+        env:
+          PATHS: ${{ steps.dry.outputs.output-paths }}
+        run: |
+          test ! -e "$RUNNER_TEMP/dry"
+          test -z "$PATHS"
+
+      # The steps below must fail. continue-on-error keeps the job going and the outcome is checked.
+      - name: Both mapping and mapping-file
+        id: both
+        continue-on-error: true
+        uses: ./
+        with:
+          mapping: "inputs: []"
+          mapping-file: examples/data/mappings/service.yaml
+          output: ${{ runner.temp }}/never.yaml
+      - name: for-each without a {name} in output
+        id: noname
+        continue-on-error: true
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/service.yaml
+          for-each: examples/data/services/*.yaml
+          for-each-input: service
+          inputs: org=examples/data/org.yaml
+          output: ${{ runner.temp }}/never.yaml
+      - name: for-each with files of the same name in different folders
+        id: collide
+        continue-on-error: true
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/service.yaml
+          for-each: |
+            examples/data/services/*.yaml
+            examples/data/*.yaml
+          for-each-input: service
+          inputs: org=examples/data/org.yaml
+          output: ${{ runner.temp }}/collide/{name}.yaml
+      - name: for-each with no match
+        id: nomatch
+        continue-on-error: true
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/service.yaml
+          for-each: examples/data/nothing/*.yaml
+          for-each-input: service
+          inputs: org=examples/data/org.yaml
+          output: ${{ runner.temp }}/nomatch/{name}.yaml
+      - name: A broken mapping
+        id: broken
+        continue-on-error: true
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/broken.yaml
+          output: ${{ runner.temp }}/never.yaml
+      - name: One bad file among good ones
+        id: partial
+        continue-on-error: true
+        uses: ./
+        with:
+          mapping-file: examples/data/mappings/service.yaml
+          for-each: |
+            examples/data/services/*.yaml
+            examples/data/broken.yaml
+          for-each-input: service
+          inputs: org=examples/data/org.yaml
+          output: ${{ runner.temp }}/partial/{name}.yaml
+      - name: Check each of those failed, and the good files were still written
+        env:
+          OUTCOMES: ${{ steps.both.outcome }} ${{ steps.noname.outcome }} ${{ steps.collide.outcome }} ${{ steps.nomatch.outcome }} ${{ steps.broken.outcome }} ${{ steps.partial.outcome }}
+        run: |
+          echo "$OUTCOMES"
+          test "$OUTCOMES" = "failure failure failure failure failure failure"
+          test ! -e "$RUNNER_TEMP/never.yaml"
+          test ! -e "$RUNNER_TEMP/collide"
+          test ! -e "$RUNNER_TEMP/nomatch"
+          for n in auth billing catalog; do test -f "$RUNNER_TEMP/partial/$n.yaml"; done
+          test ! -e "$RUNNER_TEMP/partial/broken.yaml"

@@ -257,3 +257,40 @@ Rejected:
 Cost: `publish.fsx` and `install-alpha.fsx` carry one small local change each (see STATUS item 21).
 
 Revisit if: the `Fnode*` packages move into this repo's pack set, or users without .NET need binaries.
+
+## The GitHub Action pins the CLI, and fans out with `for-each`
+
+Decided 2026-11-04. `action.yml` at the repo root is a composite action: set up .NET 8, install `Fergi.Tool` from
+NuGet, run `scripts/action-run.sh`. The `fergi` version (`FERGI_TOOL_VERSION`) and the `version:` it adds to inline
+mappings (`FERGI_MAPPING_VERSION`) are constants in `action.yml`, not inputs. Consumers choose how current they are
+by the action ref (`@v1` floats, `@v1.2.0` does not). Changing a pin is a deliberate commit and a new action tag:
+a compatible tool bump is a minor or patch, and a mapping version change is a new major (`v2`) because it can break
+inline mappings. `scripts/check-action-pin.sh` (CI job `pin`) fails if the tool version is not on nuget.org or the
+mapping version differs from the schema.
+
+`for-each` + `for-each-input` run the mapping once per matched file inside one step, with `output` as a `{name}` /
+`{dir}` template. The point is one runner and one tool install for many output files.
+
+Why:
+- A tool version nobody chose can change behaviour under a fixed action ref; a pin makes the ref reproducible, and
+  the action is tested against exactly the tool it installs.
+- The CLI has one `-o`; a loop in the action is simpler than a multi-output CLI, and keeps the CLI unchanged.
+- Shell logic lives in `scripts/action-run.sh`, not inline YAML, so it can be run and tested locally (bash 3.2, as on
+  macOS runners).
+- Inputs reach the script as environment variables, never spliced into script text.
+
+Rejected:
+- **A `tool-version` input**: the version is the maintainer's call, and consumers have the ref.
+- **A workflow `matrix` as the way to map many files**: a runner and a tool install per file.
+- **A Docker action**: slow to start, no gain over a dotnet tool.
+- **A separate repo for the action**: the action is a thin wrapper tested against this repo's examples; move it only
+  for a Marketplace listing or an independent version line.
+- **A `jobs:` list of mappings in one step**: needs a YAML parser in the action; a `matrix` already covers it.
+
+Open: action tags share the `v*` namespace with the package tags. `publish-nuget.yml` runs on every `v*` tag and
+fails harmlessly on an action tag, and a package and an action release could one day want the same tag name.
+Decide on separate names (for example a `publish-nuget.yml` tag filter plus an `action-v1` ref) before the packages
+reach 1.0.
+
+Revisit if: the action needs a Marketplace listing or its own version line (move it to its own repo), or users need
+Windows runners (test and fix the script there).

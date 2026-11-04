@@ -1,0 +1,92 @@
+name: Fergi mapping
+description: Run a Fergi mapping (inline YAML or a mapping file) over files in the repo and write the result.
+author: dburriss
+branding:
+  icon: shuffle
+  color: blue
+
+inputs:
+  mapping:
+    description: The mapping as inline YAML. Needs no `version:`; the action adds it. Set this or `mapping-file`, not both.
+    required: false
+  mapping-file:
+    description: Path to a mapping file (.yaml, .yml or .json), relative to `working-directory`. Set this or `mapping`.
+    required: false
+  working-directory:
+    description: Folder the mapping runs in. Input, output and mapping paths are relative to it. Defaults to the repo root.
+    required: false
+    default: .
+  inputs:
+    description: Single-file inputs, one `[name=]file` per line (each becomes `-i`). Without `name=` the name is the file name without its extension.
+    required: false
+  input-lists:
+    description: List inputs, one `name=file-or-glob` per line (each becomes `-l`). Globs are expanded and sorted by path.
+    required: false
+  for-each:
+    description: Globs, one per line. Runs the mapping once per matched file, all in this step. Needs `for-each-input`, and `output` must contain `{name}`.
+    required: false
+  for-each-input:
+    description: The mapping input that each file matched by `for-each` binds to.
+    required: false
+  output:
+    description: The output file; the format follows the extension (.yaml, .yml, .json). With `for-each` it is a template that must contain `{name}` (file name without extension) and may contain `{dir}` (the matched file's folder).
+    required: true
+  dry-run:
+    description: Print the changes against the current output and write nothing.
+    required: false
+    default: "false"
+
+outputs:
+  output-path:
+    description: Absolute path of the file written. Empty with `for-each` and with `dry-run`.
+    value: ${{ steps.run.outputs.output-path }}
+  output-paths:
+    description: Absolute paths of every file written, one per line. Empty with `dry-run`.
+    value: ${{ steps.run.outputs.output-paths }}
+
+runs:
+  using: composite
+  steps:
+    # The versions below are the maintainer's to change, deliberately, with a new action tag (DECISIONS.md, "The GitHub
+    # Action pins the CLI"). Consumers pick the action ref instead (@v1 floats, @v1.2.0 does not).
+    # scripts/check-action-pin.sh checks that FERGI_TOOL_VERSION is on NuGet.
+    - name: Pin the Fergi versions
+      id: pin
+      shell: bash
+      env:
+        FERGI_TOOL_VERSION: 0.1.1-alpha1
+        FERGI_MAPPING_VERSION: "1"
+      run: |
+        echo "tool=$FERGI_TOOL_VERSION" >> "$GITHUB_OUTPUT"
+        echo "mapping=$FERGI_MAPPING_VERSION" >> "$GITHUB_OUTPUT"
+
+    # The tool targets net8.0, so it needs the .NET 8 runtime or newer.
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Install fergi
+      shell: bash
+      env:
+        FERGI_TOOL_VERSION: ${{ steps.pin.outputs.tool }}
+      run: |
+        dotnet tool install Fergi.Tool --version "$FERGI_TOOL_VERSION" --tool-path "$RUNNER_TEMP/fergi-tool"
+        echo "$RUNNER_TEMP/fergi-tool" >> "$GITHUB_PATH"
+
+    # Inputs reach the script as environment variables, never spliced into the script text.
+    - name: Run the mapping
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        FERGI_MAPPING_VERSION: ${{ steps.pin.outputs.mapping }}
+        FERGI_MAPPING: ${{ inputs.mapping }}
+        FERGI_MAPPING_FILE: ${{ inputs.mapping-file }}
+        FERGI_INPUTS: ${{ inputs.inputs }}
+        FERGI_INPUT_LISTS: ${{ inputs.input-lists }}
+        FERGI_FOR_EACH: ${{ inputs.for-each }}
+        FERGI_FOR_EACH_INPUT: ${{ inputs.for-each-input }}
+        FERGI_OUTPUT: ${{ inputs.output }}
+        FERGI_DRY_RUN: ${{ inputs.dry-run }}
+      run: ${{ github.action_path }}/scripts/action-run.sh
