@@ -1,10 +1,11 @@
 # How to run a mapping in GitHub Actions
 
-The action installs the `fergi` command line and runs a mapping over files in your repo. Every input, flag and
+The action downloads the `fergi` command line and runs a mapping over files in your repo. Every input, flag and
 output is in the [action reference](../reference/github-action.md); for what the command does, see the
 [CLI reference](../reference/cli.md).
 
-It needs a checkout first, and it runs on Linux and macOS runners.
+It needs a checkout first. It runs on Linux, macOS and Windows runners (x64 or arm64) and needs no .NET on the runner:
+it downloads a Native AOT `fergi` binary from the GitHub Release.
 
 ```yaml
 steps:
@@ -25,7 +26,7 @@ The step fails if the mapping is invalid, an input is missing, or `ensure` fails
 
 `@v1` follows the latest `v1` release; there are no minor or patch tags. To never change, pin a commit SHA
 (`dburriss/fergi@<sha>`). Each action release pins one `fergi` version, so the same ref always runs the same tool;
-there is no input to choose it.
+there is no input to choose it. The binary is checked against the release's `SHA256SUMS` before it is used.
 
 ## Write the mapping inline
 
@@ -97,7 +98,7 @@ extension, and `{dir}` is the matched file's folder.
 - **`output-paths`** lists every file written, one per line.
 
 To run a few different mappings, a workflow `matrix` also works, but each entry gets its own runner and its own
-tool install. Use `for-each` when it is many files for one mapping.
+binary download. Use `for-each` when it is many files for one mapping.
 
 ## Use the written files
 

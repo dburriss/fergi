@@ -348,7 +348,7 @@ would reach `@v1` without an action release.
 Revisit if: the action needs a Marketplace listing or its own version line (move it to its own repo), or users need
 Windows runners (test and fix the script there).
 
-## The CLI targets net10.0, the libraries stay on net8.0
+## The CLI targets net10.0 (the libraries followed, see the AOT entry)
 
 Decided 2026-12-14. `Fergi.Cli` (and the tests and benchmarks that reference it) moved from net8.0 to net10.0.
 `Fergi` (netstandard2.0, net8.0) and `Fergi.Jsonata` (net8.0) are unchanged; a net10 app references them.
@@ -366,3 +366,48 @@ Rejected:
 
 Revisit if: AotAnywhere does not work with the F# CLI (the spike: publish linux-x64 and win-x64 from macOS and run
 validate, run, JSONata, YAML and globs), then go back to net8.0.
+
+Update 2026-12-14: the spike passed (see the AOT entry below), and everything else moved to net10.0 as well, because
+net8 is out of support. `Fergi` keeps `netstandard2.0` next to `net10.0` for Fable and older consumers. The rejection
+of moving the libraries above no longer holds.
+
+## The GitHub Action downloads Native AOT release binaries
+
+Decided 2026-12-14. The CLI is published as Native AOT binaries on each GitHub Release (`publish-gh.yml`, tag
+`v*.*.*`): linux-x64, linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64, as `fergi-<version>-<rid>.tar.gz` (`.zip`
+on Windows) with a `SHA256SUMS` file. One ubuntu job builds all of them with AotAnywhere (`StuDev.AotAnywhere`, Zig),
+through `scripts/package-release.sh`. The action (`action.yml`) no longer sets up .NET or installs the dotnet tool: it
+maps `RUNNER_OS`/`RUNNER_ARCH` to an asset, downloads it for the pinned version, checks the SHA256 and puts it on PATH
+(`scripts/action-install.sh`). The `Fergi.Tool` NuGet package stays, as the dotnet tool.
+
+Spike result: AotAnywhere works with the F# CLI. Binaries are 6 to 8 MB. The only warnings are assembly-level IL2104
+and IL3053 from FSharp.Core and Jsonata.Net.Native, so the AOT publish turns `TreatWarningsAsErrors` off (the normal
+build keeps it). Linux x64, arm64 and musl binaries ran validate, run, JSONata and globs under podman with output
+identical to the JIT build. `PublishAot` is conditional on `FergiAot=true`: with `PackAsTool` it would make .NET 10 pack
+RID-specific AOT tool packages. `InvariantGlobalization` is on, so Linux needs no ICU. The assembly stays `Fergi.Cli`
+(renaming it to `fergi` collides with the `Fergi` library); the release script renames the file.
+
+macOS: osx-arm64 is ad-hoc signed by the linker, osx-x64 is unsigned, and neither is notarized. Developer ID signing needs
+an Apple account and secrets, and files fetched by `curl` (the action) carry no quarantine flag, so they run. Browser
+downloads need `xattr -d com.apple.quarantine`.
+
+Why:
+- The action starts faster and needs no runtime, so no .NET version has to match the CLI's target.
+- One machine and one job build every platform, so there is no runner matrix to maintain.
+- The checksum file gives the action something to verify.
+
+Rejected:
+- **A Docker action**: slow to start, Linux runners only, no gain over a binary.
+- **A per-OS runner matrix** (build natively on each OS): three jobs and more maintenance. It is the fallback if
+  AotAnywhere stops working with the CLI.
+- **Keeping setup-dotnet and the dotnet tool**: needs the .NET 10 runtime installed on every run and a NuGet restore.
+- **Developer ID signing and notarization now**: not needed for the action; revisit for end users who download by browser
+  (AotAnywhere supports it through `AotAnywhereSignP12File`).
+- **Self-contained single-file (JIT) binaries**: about 78 MB against 6 to 8 MB.
+
+Pin: `FERGI_TOOL_VERSION` moves together with the first net10/AOT release. The current pin, 0.1.1-alpha1, is a net8
+NuGet-only package with no release assets, so `scripts/check-action-pin.sh` and the action tests fail until that release
+exists. `check-action-pin.sh` now checks the release assets instead of NuGet.
+
+Revisit if: AotAnywhere breaks on a new SDK or the F# libraries stop being AOT-friendly (use a per-OS matrix on net10);
+users ask for notarized macOS binaries or musl builds.

@@ -8,7 +8,7 @@ and how it behaves under Fable. The second-brain notes were not edited; suggeste
 
 ## 1. What was built
 
-`src/Fergi` (netstandard2.0 and net8.0, references only `Fnode`, no packages, no IO, no reflection, Fable-safe).
+`src/Fergi` (netstandard2.0 and net10.0, references only `Fnode`, no packages, no IO, no reflection, Fable-safe).
 Compile order and content:
 
 | Level | File | Content |

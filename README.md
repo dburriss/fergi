@@ -2,7 +2,7 @@
 
 Experimental mapping and transformation library for YAML and JSON documents (F#, also compiled to JS and
 Python through Fable). Nothing is published as stable yet; it ships as alpha packages (`Fergi`, and the CLI
-as the dotnet tool `Fergi.Tool`).
+as the dotnet tool `Fergi.Tool` and as Native AOT binaries on GitHub Releases).
 
 Fergi reads documents into one format-neutral tree (`Node`, from the `Fnode` core), merges and edits them,
 and builds one output document from several inputs. It never touches the file system: you hand it a
