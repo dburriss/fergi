@@ -12,11 +12,19 @@
     <!-- The one place the version of the Fergi packages (Fergi, Fergi.Jsonata, Fergi.Tool) is set.
          scripts/publish.fsx rewrites <Version> and <PackageReleaseNotes> here and nowhere else, so both must stay in the
          first PropertyGroup. Projects that set their own <Version> (Fnode.fsproj) keep it. -->
-    <Version>0.1.1-alpha1</Version>
-    <PackageReleaseNotes>`fergi` command line, packaged as the .NET tool `Fergi.Tool` (needs the .NET 10 runtime or newer): `validate` and
-`Fergi` library: mapping builders, plans, policies and errors with positions, over the `Fnode` document core.
+    <Version>0.1.2-beta1</Version>
+    <PackageReleaseNotes>Everything targets net10.0 (`Fergi.Jsonata`, the tests, the tools); `Fergi` is `netstandard2.0` and `net10.0`.
+The GitHub Action downloads a Native AOT `fergi` binary from the release for the pinned version and checks its
+The `fergi` command line (`Fergi.Tool`) targets net10.0 and needs the .NET 10 runtime, so it can be built as Native AOT
+Fergi depends on the `Fnode.Core`, `Fnode.Json` and `Fnode.Yaml` NuGet packages (0.2.0 or newer) instead of in-repo
+The command line is built on Flap instead of Argu. `--version` prints `fergi &lt;version&gt;` and the commit on a second
+Native AOT `fergi` binaries on each GitHub Release (linux-x64, linux-arm64, osx-arm64, osx-x64, win-x64, win-arm64,
+`fergi completion &lt;shell&gt;` prints a shell completion script.
+`fergi` command line, packaged as the .NET tool `Fergi.Tool` (needs the .NET 10 runtime or newer): `validate` and
+`Fergi` library: mapping builders, plans, policies and errors with positions, over the `Fnode.Core` document core.
 JSONata computed values and `ensure` predicates for mappings, bundled in `Fergi.Tool` (`Fergi.Jsonata` is not published yet).
-Releases are tag-driven: a `v*` tag publishes `Fergi` and `Fergi.Tool` to NuGet through Trusted Publishing.</PackageReleaseNotes>
+GitHub Action (`action.yml`, `uses: dburriss/fergi@v1`): runs a mapping, inline or from a file, in a working
+Releases are tag-driven: a `v*.*.*` tag publishes `Fergi` and `Fergi.Tool` to NuGet through Trusted Publishing.</PackageReleaseNotes>
     <FergiVersion>$(Version)</FergiVersion>
   </PropertyGroup>
 </Project>
