@@ -20,7 +20,7 @@ scripts/jsonata-conformance.sh check js         # one runtime
 scripts/jsonata-conformance.sh record           # rewrite the expectations after a library change
 ```
 
-Needs the .NET SDK 8+, `bun` or `node`/`npm`, and Python 3.10+ (3.13 tested). The first run installs
+Needs the .NET SDK 10+, `bun` or `node`/`npm`, and Python 3.10+ (3.13 tested). The first run installs
 `jsonata` and creates `python/.venv`. The runners only execute the expressions and write what they saw to
 `observed/<runtime>.json` (not committed); `check.py` does all the comparing. Exit code is non-zero when any
 result differs from its expectation.

@@ -19,7 +19,7 @@ The script exits non-zero when any test fails or the run crashes (CI friendly).
 
 Prerequisites:
 
-- .NET SDK 8+ (the Fable tool is pinned to 5.21.0 in `.config/dotnet-tools.json`; the script runs `dotnet tool restore`)
+- .NET SDK 10+ (the Fable tool is pinned to 5.21.0 in `.config/dotnet-tools.json`; the script runs `dotnet tool restore`)
 - JS: `bun` or `node` (anything that runs ES modules). Tested with bun 1.4
 - Python: 3.12+ (3.13 tested). The script creates `tests/Fnode.Fable/.venv` and installs `fable-library==5.21.0` (network needed the first time)
 

@@ -21,9 +21,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: 10.0.x
 
       # The tag is checked against the version in the repo, not used to override it: a global
       # -p:Version would also change Fnode (pinned at its published 0.1.0), and so the Fnode
