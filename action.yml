@@ -54,7 +54,7 @@ runs:
       id: pin
       shell: bash
       env:
-        FERGI_TOOL_VERSION: 0.1.1-alpha1
+        FERGI_TOOL_VERSION: 0.1.2-beta1
         FERGI_MAPPING_VERSION: "1"
       run: |
         echo "tool=$FERGI_TOOL_VERSION" >> "$GITHUB_OUTPUT"
