@@ -16,7 +16,7 @@ cd "$root"
 if command -v fergi >/dev/null 2>&1; then
   fergi() { command fergi "$@"; }
 else
-  fergi() { dotnet "$root/src/Fergi.Cli/bin/Release/net8.0/Fergi.Cli.dll" "$@"; }
+  fergi() { dotnet "$root/src/Fergi.Cli/bin/Release/net10.0/Fergi.Cli.dll" "$@"; }
 fi
 
 out="$(mktemp -d)"

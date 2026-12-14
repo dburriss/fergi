@@ -4,7 +4,7 @@
 
 ## Install it
 
-The package is `Fergi.Tool` and the command is `fergi`. It needs the .NET 8 runtime or newer.
+The package is `Fergi.Tool` and the command is `fergi`. It needs the .NET 10 runtime or newer.
 
 ```
 dotnet tool install --global Fergi.Tool --prerelease     # while the version is 0.1.0-alpha.*

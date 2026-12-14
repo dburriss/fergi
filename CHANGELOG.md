@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The `fergi` command line (`Fergi.Tool`) targets net10.0 and needs the .NET 10 runtime, so it can be built as Native AOT
+  for every platform from one machine. The `Fergi` library targets are unchanged.
 - Fergi depends on the `Fnode.Core`, `Fnode.Json` and `Fnode.Yaml` NuGet packages (0.2.0 or newer) instead of in-repo
   copies; the document core now lives in its own repository.
 - The command line is built on Flap instead of Argu. `--version` prints `fergi <version>` and the commit on a second

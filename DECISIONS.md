@@ -347,3 +347,22 @@ would reach `@v1` without an action release.
 
 Revisit if: the action needs a Marketplace listing or its own version line (move it to its own repo), or users need
 Windows runners (test and fix the script there).
+
+## The CLI targets net10.0, the libraries stay on net8.0
+
+Decided 2026-12-14. `Fergi.Cli` (and the tests and benchmarks that reference it) moved from net8.0 to net10.0.
+`Fergi` (netstandard2.0, net8.0) and `Fergi.Jsonata` (net8.0) are unchanged; a net10 app references them.
+
+Why: AotAnywhere (`StuDev.AotAnywhere`) cross-compiles Native AOT for Linux, macOS and Windows from one host with Zig,
+which would replace a per-platform release build matrix, and it supports net10.0+ only. AOT binaries are the plan for
+the GitHub Action (download one small binary instead of `setup-dotnet` + `dotnet tool install`).
+
+Consequences: the next `Fergi.Tool` release needs the .NET 10 runtime (alpha, so accepted). `action.yml` stays on .NET 8
+for the pinned 0.1.1-alpha1 and moves with the pin. CI keeps the .NET 8 runtime for the library test projects.
+
+Rejected:
+- **Moving the libraries to net10.0**: no gain, and it would shut out net8 library users.
+- **Staying on net8.0**: no cross-compiled AOT, so a runner matrix per platform.
+
+Revisit if: AotAnywhere does not work with the F# CLI (the spike: publish linux-x64 and win-x64 from macOS and run
+validate, run, JSONata, YAML and globs), then go back to net8.0.

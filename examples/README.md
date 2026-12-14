@@ -13,8 +13,8 @@ dotnet build Fergi.slnx -c Release
 dotnet fsi examples/01-edit-a-document.fsx
 ```
 
-The scripts reference the built assemblies in `src/Fergi.Cli/bin/Release/net8.0` (see `common.fsx`), so they
-need the Release build and the .NET 8 SDK. A cold `dotnet fsi` can take a while to start.
+The scripts reference the built assemblies in `src/Fergi.Cli/bin/Release/net10.0` (see `common.fsx`), so they
+need the Release build and the .NET 10 SDK. A cold `dotnet fsi` can take a while to start.
 
 ## Index
 

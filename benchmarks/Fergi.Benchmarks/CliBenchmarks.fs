@@ -78,7 +78,7 @@ type ColdStartBenchmarks() =
                 if isNull dir then failwith "Fergi.slnx not found above the benchmark; set FERGI_CLI_DLL"
                 elif File.Exists(Path.Combine(dir.FullName, "Fergi.slnx")) then dir.FullName
                 else up dir.Parent
-            Path.Combine(up (DirectoryInfo AppContext.BaseDirectory), "src", "Fergi.Cli", "bin", "Release", "net8.0", "Fergi.Cli.dll")
+            Path.Combine(up (DirectoryInfo AppContext.BaseDirectory), "src", "Fergi.Cli", "bin", "Release", "net10.0", "Fergi.Cli.dll")
         | p -> p
 
     let start (args: string list) =
