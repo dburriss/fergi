@@ -29,11 +29,14 @@ trim() {
   printf '%s' "$s"
 }
 
+# The working directory as the runner writes it: C:/... under Git Bash on Windows (pwd -W), else $PWD.
+cwd="$(pwd -W 2>/dev/null || pwd)"
+
 absolute() {
   local p="${1#./}"
   case "$p" in
     /* | ?:*) printf '%s' "$p" ;;
-    *) printf '%s/%s' "$PWD" "$p" ;;
+    *) printf '%s/%s' "$cwd" "$p" ;;
   esac
 }
 
@@ -68,7 +71,9 @@ if [ -n "$mapping_file" ]; then
   mapping_path="$mapping_file"
 else
   [ -n "${FERGI_MAPPING_VERSION:-}" ] || die "FERGI_MAPPING_VERSION is not set"
-  mapping_path="$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/fergi-mapping.XXXXXX")"
+  tmp_dir="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
+  if command -v cygpath >/dev/null 2>&1; then tmp_dir="$(cygpath -u "$tmp_dir")"; fi
+  mapping_path="$(mktemp "$tmp_dir/fergi-mapping.XXXXXX")"
   mv "$mapping_path" "$mapping_path.yaml"
   mapping_path="$mapping_path.yaml"
   printf '%s\n' "$mapping" > "$mapping_path"

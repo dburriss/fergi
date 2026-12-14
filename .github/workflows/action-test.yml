@@ -1,6 +1,6 @@
 name: Action
 
-# Runs the action in this repo (`uses: ./`) over the example data. It installs the pinned Fergi.Tool from nuget.org.
+# Runs the action in this repo (`uses: ./`) over the example data. It downloads the pinned fergi binary from the GitHub Release, on Linux, macOS and Windows runners.
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  # The pins in action.yml must exist: the tool on nuget.org, the mapping version in the schema.
+  # The pins in action.yml must exist: the tool's release assets on GitHub, the mapping version in the schema.
   pin:
     runs-on: ubuntu-latest
     steps:
@@ -20,12 +20,16 @@ jobs:
       - run: scripts/check-action-pin.sh
 
   test:
-    # macOS runs bash 3.2, so it covers the script's portability as well.
+    # macOS runs bash 3.2 and Windows runs Git Bash, so they cover the scripts' portability as well. The arm64 Linux
+    # runner covers the linux-arm64 asset.
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, macos-latest ]
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest ]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
@@ -90,7 +94,7 @@ jobs:
           for n in auth billing catalog; do
             test -f "$RUNNER_TEMP/each/$n.yaml"
             grep -q "name: $n" "$RUNNER_TEMP/each/$n.yaml"
-            printf '%s\n' "$PATHS" | grep -qx "$RUNNER_TEMP/each/$n.yaml"
+            printf '%s\n' "$PATHS" | grep -qxF "$RUNNER_TEMP/each/$n.yaml"
           done
 
       - name: for-each with {dir}

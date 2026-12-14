@@ -49,7 +49,7 @@ runs:
   steps:
     # The versions below are the maintainer's to change, deliberately, with a new action tag (DECISIONS.md, "The GitHub
     # Action pins the CLI"). Consumers pick the action ref instead (@v1 floats, @v1.2.0 does not).
-    # scripts/check-action-pin.sh checks that FERGI_TOOL_VERSION is on NuGet.
+    # scripts/check-action-pin.sh checks that FERGI_TOOL_VERSION has release assets on GitHub.
     - name: Pin the Fergi versions
       id: pin
       shell: bash
@@ -60,19 +60,16 @@ runs:
         echo "tool=$FERGI_TOOL_VERSION" >> "$GITHUB_OUTPUT"
         echo "mapping=$FERGI_MAPPING_VERSION" >> "$GITHUB_OUTPUT"
 
-    # The tool targets net8.0, so it needs the .NET 8 runtime or newer.
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v5
-      with:
-        dotnet-version: 8.0.x
-
+    # Downloads the Native AOT binary for this runner from the GitHub Release, checks its SHA256 and puts it on PATH.
+    # No .NET is needed on the runner.
     - name: Install fergi
       shell: bash
       env:
         FERGI_TOOL_VERSION: ${{ steps.pin.outputs.tool }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        dotnet tool install Fergi.Tool --version "$FERGI_TOOL_VERSION" --tool-path "$RUNNER_TEMP/fergi-tool"
-        echo "$RUNNER_TEMP/fergi-tool" >> "$GITHUB_PATH"
+        ap="$ACTION_PATH"; if command -v cygpath >/dev/null 2>&1; then ap="$(cygpath -u "$ap")"; fi
+        "$ap/scripts/action-install.sh"
 
     # Inputs reach the script as environment variables, never spliced into the script text.
     - name: Run the mapping
@@ -89,4 +86,7 @@ runs:
         FERGI_FOR_EACH_INPUT: ${{ inputs.for-each-input }}
         FERGI_OUTPUT: ${{ inputs.output }}
         FERGI_DRY_RUN: ${{ inputs.dry-run }}
-      run: ${{ github.action_path }}/scripts/action-run.sh
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        ap="$ACTION_PATH"; if command -v cygpath >/dev/null 2>&1; then ap="$(cygpath -u "$ap")"; fi
+        "$ap/scripts/action-run.sh"

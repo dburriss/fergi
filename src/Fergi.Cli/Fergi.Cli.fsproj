@@ -24,6 +24,9 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(FergiAot)' == 'true'">
     <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- FSharp.Core and Jsonata.Net.Native report assembly-level trim/AOT warnings (IL2104, IL3053) that are not ours. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
