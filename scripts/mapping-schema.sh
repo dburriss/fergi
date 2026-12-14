@@ -4,7 +4,7 @@
 #
 #   scripts/mapping-schema.sh
 #
-# Prerequisites: .NET SDK 8+, Python 3.10+ (3.13 tested; the venv is tests/mapping-schema/python/.venv, and the
+# Prerequisites: .NET SDK 10+, Python 3.10+ (3.13 tested; the venv is tests/mapping-schema/python/.venv, and the
 # first run needs network for `pip install`). Exit code is non-zero on any disagreement.
 set -euo pipefail
 
@@ -22,5 +22,5 @@ if [ ! -x "$venv/bin/python" ]; then
   if [ -z "$py" ]; then echo "need Python 3.10+" >&2; exit 1; fi
   "$py" -m venv "$venv"
 fi
-"$venv/bin/pip" install --quiet -r "$suite/python/requirements.txt"
+"$venv/bin/python" -m pip install --quiet -r "$suite/python/requirements.txt"
 "$venv/bin/python" "$suite/python/check.py" "$root/docs/mapping.schema.json" "$suite/cases" "$out"

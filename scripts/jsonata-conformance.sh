@@ -4,7 +4,7 @@
 #
 #   scripts/jsonata-conformance.sh [check|record] [dotnet|js|python|all]    (default: check all)
 #
-# Prerequisites: .NET SDK 8+, `bun` or `node` (npm) for the JS run, Python 3.10+ (3.13 tested) for the
+# Prerequisites: .NET SDK 10+, `bun` or `node` (npm) for the JS run, Python 3.10+ (3.13 tested) for the
 # Python run. `record` needs all three and rewrites the expectations in cases.json: review the diff.
 # Exit code is non-zero if a result differs from its expectation.
 set -euo pipefail
@@ -39,7 +39,7 @@ run_python() {
     if [ -z "$py" ]; then echo "need Python 3.10+ for the Python run" >&2; exit 1; fi
     "$py" -m venv "$venv"
   fi
-  "$venv/bin/pip" install --quiet -r "$suite/python/requirements.txt"
+  "$venv/bin/python" -m pip install --quiet -r "$suite/python/requirements.txt"
   "$venv/bin/python" "$suite/python/run.py" "$suite/cases.json" "$out/python.json"
 }
 

@@ -4,7 +4,7 @@
 #
 #   scripts/fable-test.sh [js|python|all]      (default: all)
 #
-# Prerequisites (see docs/fable.md): .NET SDK 8+, `bun` or `node` for the JS run (any JS runtime
+# Prerequisites (see docs/fable.md): .NET SDK 10+, `bun` or `node` for the JS run (any JS runtime
 # that runs ES modules), Python 3.12+ for the Python run (3.13 tested). The Fable tool itself is
 # pinned in .config/dotnet-tools.json and restored here; the Python run creates
 # tests/Fnode.Fable/.venv and installs `fable-library` at the same version.
@@ -46,7 +46,7 @@ run_python() {
     py="$(command -v python3.13 || command -v python3.12 || command -v python3)"
     "$py" -m venv "$proj/.venv"
   fi
-  "$proj/.venv/bin/pip" install --quiet "fable-library==$fable_version"
+  "$proj/.venv/bin/python" -m pip install --quiet "fable-library==$fable_version"
   (cd "$out" && "$proj/.venv/bin/python" program.py) | tee "$out/result.txt" || true
   check_output "$out/result.txt"
 }
