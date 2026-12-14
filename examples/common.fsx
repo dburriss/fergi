@@ -6,7 +6,7 @@
 // The CLI output folder holds every assembly the examples need (Fnode, the YAML and JSON adapters and their
 // Flexi dependencies, Fergi and Fergi.Jsonata), so one directory is referenced.
 
-#r "../src/Fergi.Cli/bin/Release/net8.0/Fnode.dll"
+#r "../src/Fergi.Cli/bin/Release/net8.0/Fnode.Core.dll"
 #r "../src/Fergi.Cli/bin/Release/net8.0/Flexi.Yaml.dll"
 #r "../src/Fergi.Cli/bin/Release/net8.0/Flexi.Json.dll"
 #r "../src/Fergi.Cli/bin/Release/net8.0/Fnode.Yaml.dll"

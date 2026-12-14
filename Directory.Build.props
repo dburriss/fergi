@@ -7,8 +7,6 @@
     <OtherFlags>$(OtherFlags) --nowarn:57</OtherFlags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);NU1701</NoWarn>
-    <!-- Flexi.Json and Flexi.Yaml 0.1.0 need FSharp.Core 10.1.403, newer than the one this SDK implies. -->
-    <FSharpCoreImplicitPackageVersion>10.1.403</FSharpCoreImplicitPackageVersion>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <!-- The one place the version of the Fergi packages (Fergi, Fergi.Jsonata, Fergi.Tool) is set.

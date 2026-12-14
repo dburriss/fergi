@@ -21,7 +21,7 @@ module Loader =
     let ofNodes (docs: Map<string, Node>) : Loader =
         fun name ->
             match Map.tryFind name docs with
-            | Some n -> Ok { Node = n; Locations = Map.empty }
+            | Some n -> Ok { Node = n; Locations = Map.empty; ScalarText = Map.empty }
             | None -> Error [ Error.create ErrorCode.pathNotFound ("no such file " + name) [] ]
 
 /// Runs a `Mapping` over loaded inputs. Pure: all IO is the injected `Loader`

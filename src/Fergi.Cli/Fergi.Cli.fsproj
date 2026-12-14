@@ -38,7 +38,7 @@
   <ItemGroup>
     <ProjectReference Include="../Fergi/Fergi.fsproj" />
     <ProjectReference Include="../Fergi.Jsonata/Fergi.Jsonata.fsproj" />
-    <ProjectReference Include="../Fnode.Yaml/Fnode.Yaml.fsproj" />
-    <ProjectReference Include="../Fnode.Json/Fnode.Json.fsproj" />
+    <PackageReference Include="Fnode.Yaml" Version="0.2.0" />
+    <PackageReference Include="Fnode.Json" Version="0.2.0" />
   </ItemGroup>
 </Project>

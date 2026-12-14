@@ -3,9 +3,6 @@
     <Project Path="src/Fergi.Cli/Fergi.Cli.fsproj" />
     <Project Path="src/Fergi.Jsonata/Fergi.Jsonata.fsproj" />
     <Project Path="src/Fergi/Fergi.fsproj" />
-    <Project Path="src/Fnode.Json/Fnode.Json.fsproj" />
-    <Project Path="src/Fnode.Yaml/Fnode.Yaml.fsproj" />
-    <Project Path="src/Fnode/Fnode.fsproj" />
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/Fergi.Benchmarks/Fergi.Benchmarks.fsproj" />
@@ -14,9 +11,5 @@
     <Project Path="tests/Fergi.Cli.Tests/Fergi.Cli.Tests.fsproj" />
     <Project Path="tests/Fergi.Jsonata.Tests/Fergi.Jsonata.Tests.fsproj" />
     <Project Path="tests/Fergi.Tests/Fergi.Tests.fsproj" />
-    <Project Path="tests/Fnode.Conformance/Fnode.Conformance.fsproj" />
-    <Project Path="tests/Fnode.Json.Tests/Fnode.Json.Tests.fsproj" />
-    <Project Path="tests/Fnode.Tests/Fnode.Tests.fsproj" />
-    <Project Path="tests/Fnode.Yaml.Tests/Fnode.Yaml.Tests.fsproj" />
   </Folder>
 </Solution>

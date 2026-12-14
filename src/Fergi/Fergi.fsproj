@@ -31,6 +31,6 @@
     <Compile Include="Builders.fs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Fnode/Fnode.fsproj" />
+    <PackageReference Include="Fnode.Core" Version="0.2.0" />
   </ItemGroup>
 </Project>

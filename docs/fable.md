@@ -26,8 +26,7 @@ Prerequisites:
 ### How it works
 
 xUnit and FsCheck cannot run under Fable, so `tests/Fnode.Fable` compiles the **same test files** as the
-.NET projects (`Fnode.Tests`, `Fnode.Json.Tests`, `Fnode.Yaml.Tests`,
-`Fnode.Conformance`, `Fergi.Tests`) through two small shims, `XunitShim.fs` and `FsCheckShim.fs`.
+.NET projects (`Fergi.Tests`; the Fnode tests moved to the fnode repo) through two small shims, `XunitShim.fs` and `FsCheckShim.fs`.
 `scripts/fable-gen-runner.fsx` (run by the script; `dotnet fsi`) reads those files and generates
 `Runner.generated.fs` (one entry per `[<Fact>]`, `[<Theory>]` data set or `[<Property>]`, calling the test
 function directly) and `Fixtures.generated.fs` (the `tests/Fergi.Tests/data` YAML/JSON files as relative path -> text).
@@ -41,14 +40,7 @@ When you add a test file to a .NET test project, add the same `<Compile Include=
 
 | Project | .NET (xUnit) | Fable JS | Fable Python |
 |---|---|---|---|
-| Fnode.Tests | 22 | 22 | 22 |
-| Fnode.Json.Tests | 11 | 11 | 11 |
-| Fnode.Yaml.Tests | 57 | 57 | 57 |
-| Fnode.Conformance | 47 | 30 | 30 |
-| Fergi.Tests | 213 | 213 | 213 |
-
-Conformance differs only in counting: a `[<Theory; ClassData(FormatData)>]` is one xUnit case per
-format (17 x 2) but one runner entry that loops over both formats. Every case runs.
+| Fergi.Tests | 259 | 259 | 259 |
 
 ### Fergi under Fable
 
@@ -68,8 +60,7 @@ and shims:
   and at the int64 limits through merge/layers and a YAML round trip, Timestamp text through merge and
   print, the ordinal iteration order of the provenance `Map` (`/B` < `/a` < `/a/b` < `/a~0b` < `/z` < `/é`)
   and the prefix pruning of provenance entries (`/a` must not drop `/ab`). All identical on .NET, JS, Python.
-- Nothing is excluded: all Fergi tests run on both targets. (The `Fnode.Conformance` count differs only as
-  described above.)
+- Nothing is excluded: all Fergi tests run on both targets.
 
 ### Computation expressions under Fable
 

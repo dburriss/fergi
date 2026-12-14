@@ -9,6 +9,27 @@ To add one, copy the shape below and put it at the top. Change `Status` rather t
 no longer true (`Superseded by <title>`), so the reasoning stays findable.
 
 ```
+
+## Fnode is consumed as the Fnode.Core, Fnode.Json and Fnode.Yaml packages, not an in-repo copy
+Date: 2026-12-14. Status: Accepted.
+
+Decision: `src/Fnode`, `src/Fnode.Json`, `src/Fnode.Yaml` and their test projects are deleted. Fergi references the
+`Fnode.Core`, `Fnode.Json` and `Fnode.Yaml` 0.2.0 packages from NuGet (built from `dburriss/fnode`). The packages ship F#
+sources under `fable/`, so the Fable runs still compile them from the package.
+
+Why: the code had moved to its own repository with its own tests and releases; the copy here had fallen behind (0.1.0,
+no `Parsed.ScalarText`). One home is easier to keep right.
+
+Rejected:
+- **Keeping the in-repo copy**: two homes for the same code, and the tests would run twice.
+
+Costs: a Fnode fix needs a release before we can use it. The Fnode tests no longer run under this repo's Fable harness
+(they run in the fnode repo). Assembly `Fnode` is now `Fnode.Core`.
+
+Revisit if: the packages fall behind what Fergi needs.
+
+See: `src/Fergi/Fergi.fsproj`, `docs/fable.md`.
+
 ## <short title>
 Date: YYYY-MM-DD. Status: Accepted | Spike | Superseded by <title>.
 Decision: one or two sentences.

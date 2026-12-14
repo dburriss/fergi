@@ -131,7 +131,7 @@ let ``plan against the current output yields no ops and with a stale output yiel
     | Error es -> failwithf "%A" es
     // a stale current output: loader serves a modified copy for the output path only
     let stale = Doc.set (sel "/replicas") (Int 1L) expected |> Result.defaultValue expected
-    let staleLoad f = if f = billingFiles.Output then Ok { Node = stale; Locations = Map.empty } else load f
+    let staleLoad f = if f = billingFiles.Output then Ok { Node = stale; Locations = Map.empty; ScalarText = Map.empty } else load f
     match Fergi.plan billingMapping billingFiles staleLoad with
     | Ok p ->
         Assert.Contains(Op.Set(ptr "/replicas", Int 4L), p.Ops)

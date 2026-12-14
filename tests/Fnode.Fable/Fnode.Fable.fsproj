@@ -16,12 +16,6 @@
     <Compile Include="XunitShim.fs" />
     <Compile Include="FsCheckShim.fs" />
     <Compile Include="Fixtures.generated.fs" />
-    <Compile Include="../Fnode.Tests/PathTests.fs" Link="Fnode.Tests/PathTests.fs" />
-    <Compile Include="../Fnode.Tests/NodeOpsTests.fs" Link="Fnode.Tests/NodeOpsTests.fs" />
-    <Compile Include="../Fnode.Json.Tests/JsonFormatTests.fs" Link="Fnode.Json.Tests/JsonFormatTests.fs" />
-    <Compile Include="../Fnode.Yaml.Tests/YamlFormatTests.fs" Link="Fnode.Yaml.Tests/YamlFormatTests.fs" />
-    <Compile Include="../Fnode.Conformance/ConformanceTests.fs" Link="Fnode.Conformance/ConformanceTests.fs" />
-    <Compile Include="../Fnode.Conformance/NumericTests.fs" Link="Fnode.Conformance/NumericTests.fs" />
     <Compile Include="../Fergi.Tests/SelectorTests.fs" Link="Fergi.Tests/SelectorTests.fs" />
     <Compile Include="../Fergi.Tests/DocTests.fs" Link="Fergi.Tests/DocTests.fs" />
     <Compile Include="../Fergi.Tests/PatchTests.fs" Link="Fergi.Tests/PatchTests.fs" />
@@ -40,9 +34,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/Fnode/Fnode.fsproj" />
-    <ProjectReference Include="../../src/Fnode.Json/Fnode.Json.fsproj" />
-    <ProjectReference Include="../../src/Fnode.Yaml/Fnode.Yaml.fsproj" />
+    <PackageReference Include="Fnode.Core" Version="0.2.0" />
+    <PackageReference Include="Fnode.Json" Version="0.2.0" />
+    <PackageReference Include="Fnode.Yaml" Version="0.2.0" />
     <ProjectReference Include="../../src/Fergi/Fergi.fsproj" />
   </ItemGroup>
 

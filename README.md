@@ -115,8 +115,7 @@ message and, for files, the line and column. For a step-by-step version see the
 
 ## Packages
 
-- `src/Fnode`: the tree, JSON-Pointer `Path`, `Error`, `Format`.
-- `src/Fnode.Yaml`, `src/Fnode.Json`: the format adapters.
+- `Fnode.Core`, `Fnode.Yaml`, `Fnode.Json` (NuGet, from [dburriss/fnode](https://github.com/dburriss/fnode)): the tree, JSON-Pointer `Path`, `Error`, `Format` and the format adapters.
 - `src/Fergi`: selectors, merge, patch, mappings and the computation expressions.
 - `src/Fergi.Jsonata`: optional JSONata expressions (.NET only, a spike).
 - `src/Fergi.Cli`: the `fergi` command.

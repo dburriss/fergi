@@ -9,7 +9,7 @@ nothing is written to disk.
 Create `first.fsx` in the repo root:
 
 ```fsharp
-#r "src/Fnode/bin/Release/net8.0/Fnode.dll"
+#r "src/Fergi.Cli/bin/Release/net8.0/Fnode.Core.dll"
 #r "src/Fergi/bin/Release/net8.0/Fergi.dll"
 
 open Fnode
