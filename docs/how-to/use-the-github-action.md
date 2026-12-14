@@ -23,8 +23,9 @@ The step fails if the mapping is invalid, an input is missing, or `ensure` fails
 
 ## Pick a version
 
-`@v1` follows the latest `v1.x.y` release. `@v1.2.0` never changes. Each action release pins one `fergi` version,
-so the same ref always runs the same tool; there is no input to choose it.
+`@v1` follows the latest `v1` release; there are no minor or patch tags. To never change, pin a commit SHA
+(`dburriss/fergi@<sha>`). Each action release pins one `fergi` version, so the same ref always runs the same tool;
+there is no input to choose it.
 
 ## Write the mapping inline
 

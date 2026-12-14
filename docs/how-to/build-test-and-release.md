@@ -31,12 +31,11 @@ order:
 1. Publish the tool (above). The pin can only name a version that is already on nuget.org.
 2. Set `FERGI_TOOL_VERSION` in `action.yml` to it and run `scripts/check-action-pin.sh` (needs network; CI runs it
    as the `pin` job in `.github/workflows/action-test.yml`).
-3. Tag the action: a new `v1.x.y` for a compatible tool bump, then move the `v1` tag to it
-   (`git tag -f v1 && git push -f origin v1`). A change of `FERGI_MAPPING_VERSION` can break existing inline
-   mappings, so it is a new major, `v2`, and `v1` stays where it is.
+3. Tag the action: move the major tag to the release commit (`git tag -f v1 && git push -f origin v1`). There are no
+   minor or patch action tags; consumers who need an exact version pin the commit SHA. A change of
+   `FERGI_MAPPING_VERSION` can break existing inline mappings, so it is a new major, `v2`, and `v1` stays where it is.
+   To roll back, move `v1` to the previous commit.
 
-The action tags (`v1`, `v1.2.0`) share the repo's tag namespace with the package tags (`v0.1.1-alpha1`).
-`publish-nuget.yml` runs on every `v*` tag, so an action tag starts a run that fails at "Check the tag matches the
-repo version" and publishes nothing. That is noise now, and a real clash once the packages reach 1.0 (one tag
-name could not be both a package and an action release). Decide on separate tag names before then; see the entry in
-`DECISIONS.md`.
+The action's tags (`v1`, `v2`) and the package tags (`v0.1.1-alpha1`, `v1.0.0`) do not clash: `publish-nuget.yml` runs
+only on `v*.*.*`, which a bare major never matches. Package tags must be full semver (`vMAJOR.MINOR.PATCH`, with an
+optional `-prerelease`).

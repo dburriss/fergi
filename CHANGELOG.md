@@ -16,4 +16,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Action (`action.yml`, `uses: dburriss/fergi@v1`): runs a mapping, inline or from a file, in a working
   directory, with inputs, input lists and one output; `for-each` runs it once per matched file in one step
   (`output` is a `{name}` / `{dir}` template). Each release pins the `fergi` version it installs.
-- Releases are tag-driven: a `v*` tag publishes `Fergi` and `Fergi.Tool` to NuGet through Trusted Publishing.
+- Releases are tag-driven: a `v*.*.*` tag publishes `Fergi` and `Fergi.Tool` to NuGet through Trusted Publishing.

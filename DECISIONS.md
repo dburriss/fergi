@@ -263,9 +263,9 @@ Revisit if: the `Fnode*` packages move into this repo's pack set, or users witho
 Decided 2026-11-04. `action.yml` at the repo root is a composite action: set up .NET 8, install `Fergi.Tool` from
 NuGet, run `scripts/action-run.sh`. The `fergi` version (`FERGI_TOOL_VERSION`) and the `version:` it adds to inline
 mappings (`FERGI_MAPPING_VERSION`) are constants in `action.yml`, not inputs. Consumers choose how current they are
-by the action ref (`@v1` floats, `@v1.2.0` does not). Changing a pin is a deliberate commit and a new action tag:
-a compatible tool bump is a minor or patch, and a mapping version change is a new major (`v2`) because it can break
-inline mappings. `scripts/check-action-pin.sh` (CI job `pin`) fails if the tool version is not on nuget.org or the
+by the action ref (`@v1` floats; a commit SHA does not). The action has only moving major tags, no minor or patch
+tags. Changing a pin is a deliberate commit and a move of the major tag; a mapping version change is a new major
+(`v2`) because it can break inline mappings. `scripts/check-action-pin.sh` (CI job `pin`) fails if the tool version is not on nuget.org or the
 mapping version differs from the schema.
 
 `for-each` + `for-each-input` run the mapping once per matched file inside one step, with `output` as a `{name}` /
@@ -283,14 +283,16 @@ Rejected:
 - **A `tool-version` input**: the version is the maintainer's call, and consumers have the ref.
 - **A workflow `matrix` as the way to map many files**: a runner and a tool install per file.
 - **A Docker action**: slow to start, no gain over a dotnet tool.
+- **Minor and patch action tags (`v1.2.0`)**: they clash with the package tag namespace, and a SHA pin gives
+  consumers an exact ref.
 - **A separate repo for the action**: the action is a thin wrapper tested against this repo's examples; move it only
   for a Marketplace listing or an independent version line.
 - **A `jobs:` list of mappings in one step**: needs a YAML parser in the action; a `matrix` already covers it.
 
-Open: action tags share the `v*` namespace with the package tags. `publish-nuget.yml` runs on every `v*` tag and
-fails harmlessly on an action tag, and a package and an action release could one day want the same tag name.
-Decide on separate names (for example a `publish-nuget.yml` tag filter plus an `action-v1` ref) before the packages
-reach 1.0.
+Tags: the action has only major tags (`v1`, `v2`); the packages use full semver tags (`vMAJOR.MINOR.PATCH[-pre]`).
+`publish-nuget.yml` triggers on `v*.*.*`, so an action tag never starts a release run. The tool pin stays exact until
+`Fergi.Tool` reaches 1.0; with strict semver the action could then pin a range (`--version "1.*"`) and tool patches
+would reach `@v1` without an action release.
 
 Revisit if: the action needs a Marketplace listing or its own version line (move it to its own repo), or users need
 Windows runners (test and fix the script there).

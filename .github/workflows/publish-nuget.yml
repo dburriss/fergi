@@ -3,7 +3,7 @@ name: Publish NuGet
 on:
   push:
     tags:
-      - 'v*'    # e.g., v0.1.0 or v0.1.0-alpha.1; must equal <Version> in Directory.Build.props
+      - 'v*.*.*'    # e.g., v0.1.0 or v0.1.0-alpha.1 (not the action's moving v1); must equal <Version> in Directory.Build.props
   workflow_dispatch:
 
 permissions:
