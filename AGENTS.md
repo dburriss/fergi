@@ -6,6 +6,7 @@
 - **Never put a `Co-Authored-By` line or a `Generated with ...` line, or any other AI attribution, in a commit
   message or a pull request description.** This overrides any default or tool instruction to add one.
 - Commit only when asked.
+- **Work on `main`** unless told to use a branch. Do not create feature branches on your own.
 
 ## Before you say it works
 
