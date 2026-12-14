@@ -36,7 +36,7 @@ type CliBenchmarks() =
     member _.Cleanup() = Workload.deleteWorkspace ws
 
     [<Benchmark>]
-    member _.Version() = run [ "version" ]
+    member _.Version() = run [ "--version" ]
 
     [<Benchmark>]
     member _.Validate() = run [ "validate"; ws.DeployMapping ]
@@ -101,9 +101,9 @@ type ColdStartBenchmarks() =
     [<GlobalCleanup>]
     member _.Cleanup() = Workload.deleteWorkspace ws
 
-    /// The floor: the runtime starts, Argu parses, one line is printed.
+    /// The floor: the runtime starts, Flap parses, one line is printed.
     [<Benchmark(Baseline = true)>]
-    member _.Version() = start [ "version" ]
+    member _.Version() = start [ "--version" ]
 
     [<Benchmark>]
     member _.Validate() = start [ "validate"; ws.DeployMapping ]

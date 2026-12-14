@@ -2,7 +2,7 @@ module Fergi.Cli.RunCli
 
 open System
 open System.IO
-open Argu
+open Flap
 open Fnode
 open Fergi
 open Fergi.Jsonata
@@ -16,16 +16,36 @@ type Cmd =
       Output: string
       DryRun: bool }
 
-let (|RunCmd|_|) (r: ParseResults<FergiArgs>) =
-    r.TryGetSubCommand() |> Option.bind (function
-        | FergiArgs.Run args ->
-            Some
-                { Mapping = args.GetResult RunArgs.Mapping_File
-                  Inputs = args.GetResults RunArgs.Input
-                  Lists = args.GetResults RunArgs.Input_List
-                  Output = args.GetResult RunArgs.Output
-                  DryRun = args.Contains RunArgs.Dry_Run }
-        | _ -> None)
+let private mapping =
+    Arg.create "mapping" |> Arg.positional 1 |> Arg.required
+    |> Arg.help "The mapping file to run (.yaml, .yml or .json)." |> Arg.typed Value.string
+
+let private input =
+    Arg.create "input" |> Arg.short 'i' |> Arg.long "input" |> Arg.append
+    |> Arg.help "A single-file input: name=file, or just a file (the name is then the file name without its extension). Repeat for more inputs."
+    |> Arg.typed Value.string
+
+let private inputList =
+    Arg.create "input-list" |> Arg.short 'l' |> Arg.long "input-list" |> Arg.append
+    |> Arg.help "A list input (the mapping's inputLists): name=file. Repeat to add files in order. The file may be a glob (* and ?), expanded sorted by path."
+    |> Arg.typed Value.string
+
+let private output =
+    Arg.create "output" |> Arg.short 'o' |> Arg.long "output" |> Arg.append |> Arg.required
+    |> Arg.help "The file to write. Format follows the extension (.yaml, .yml, .json). It may not be an input or the mapping."
+    |> Arg.typed Value.string
+
+let private dryRun =
+    Arg.create "dry-run" |> Arg.long "dry-run" |> Arg.flag
+    |> Arg.help "Print what would change in the output; write nothing."
+
+/// Context -> command. Pure. `-i` and `-l` stay raw strings: `run` splits and checks them (a bad one is exit 2).
+let map (ctx: Context) : Cmd =
+    { Mapping = Context.get mapping ctx
+      Inputs = Context.getAll input ctx
+      Lists = Context.getAll inputList ctx
+      Output = Context.getAll output ctx |> List.head
+      DryRun = Context.flag "dry-run" ctx }
 
 /// `-i`: the input name (None: derive it from the file name) and the file.
 type InputArg = { Name: string option; File: string }
@@ -157,3 +177,17 @@ let run (io: Io) (cmd: Cmd) : int =
     match clash with
     | Some f -> usageError io ("the output '" + cmd.Output + "' is also an input or the mapping ('" + f + "'); it would be overwritten")
     | None -> execute io cmd inputs lists
+
+let command (io: Io) =
+    Command.create "run"
+    |> Command.about "Run a mapping over input files and write one output file."
+    |> Command.argKey mapping
+    |> Command.argKey input
+    |> Command.argKey inputList
+    |> Command.argKey output
+    |> Command.arg dryRun
+    // Flap keeps the last of a repeated single-value option; Argu refused it, and a second `-o` is a mistake that
+    // would write the wrong file, so it stays a usage error.
+    |> Command.handler (fun ctx ->
+        if List.length (Context.getAll output ctx) > 1 then usageError io "-o was given more than once; a run writes one file"
+        else run io (map ctx))

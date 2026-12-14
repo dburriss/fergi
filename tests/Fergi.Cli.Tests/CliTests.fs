@@ -383,16 +383,39 @@ let ``--version prints the package version without a commit suffix`` () =
     let r = cli [ "--version" ]
     Assert.Equal(0, r.Code)
     let expected, _ = VersionCli.current ()
-    Assert.Equal(expected, r.Out.Head)
+    Assert.Equal("fergi " + expected, r.Out.Head)
     Assert.DoesNotContain("+", r.Out.Head)
-    Assert.Matches(@"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$", r.Out.Head)
+    Assert.Matches(@"^fergi \d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$", r.Out.Head)
 
 [<Fact>]
-let ``the version command is the same as --version`` () =
-    Assert.Equal<string list>((cli [ "--version" ]).Out, (cli [ "version" ]).Out)
+let ``version and help are flags, not commands`` () =
+    Assert.Equal(2, (cli [ "version" ]).Code)
+    Assert.Equal(2, (cli [ "help" ]).Code)
 
 [<Fact>]
 let ``parseVersion splits the commit off an informational version`` () =
     Assert.Equal(("0.1.0-alpha.1", Some "abc123"), VersionCli.parseVersion "0.1.0-alpha.1+abc123")
     Assert.Equal(("0.1.0", None), VersionCli.parseVersion "0.1.0")
     Assert.Equal(("0.1.0", None), VersionCli.parseVersion "0.1.0+")
+
+[<Fact>]
+let ``the command definition is consistent`` () =
+    Flap.App.debugAssert (Program.Cli.root Io.real)
+
+[<Fact>]
+let ``run maps repeated inputs, lists and the dry-run flag without running anything`` () =
+    let argv = [ "run"; "m.yaml"; "-i"; "a=a.yaml"; "-i"; "b.yaml"; "-l"; "svc=s*.yaml"; "-o"; "o.yaml"; "--dry-run" ]
+    match Flap.App.tryRun argv (Program.Cli.root Io.real) with
+    | Ok inv ->
+        let cmd = RunCli.map inv.Context
+        Assert.Equal("m.yaml", cmd.Mapping)
+        Assert.Equal<string list>([ "a=a.yaml"; "b.yaml" ], cmd.Inputs)
+        Assert.Equal<string list>([ "svc=s*.yaml" ], cmd.Lists)
+        Assert.Equal("o.yaml", cmd.Output)
+        Assert.True cmd.DryRun
+    | Error e -> failwithf "%A" e
+
+[<Fact>]
+let ``a repeated -o is a usage error`` () =
+    let r = cli [ "run"; "m.yaml"; "-i"; "a.yaml"; "-o"; "o.yaml"; "-o"; "p.yaml" ]
+    Assert.Equal(2, r.Code)

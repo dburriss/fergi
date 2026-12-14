@@ -1,6 +1,7 @@
 # CLI reference
 
-`src/Fergi.Cli` (Argu), installed as the `fergi` command. `--help` works on every command. It reads YAML or
+`src/Fergi.Cli` (Flap), installed as the `fergi` command. `--help` (or `-h`) works on every command; there are no
+`help` or `version` commands, only the flags. It reads YAML or
 JSON (by extension), registers the built-ins and `jsonata`, and writes one output file.
 
 To install and try it, see [how to run a mapping from the command line](../how-to/use-the-cli.md).
@@ -11,6 +12,7 @@ To install and try it, see [how to run a mapping from the command line](../how-t
 fergi validate mapping.yaml
 fergi run mapping.yaml [-i [name=]file]... [-l name=file]... -o file [--dry-run]
 fergi --version
+fergi completion bash
 ```
 
 ## Options
@@ -22,7 +24,9 @@ fergi --version
 - `-o file` is the single output, written only when the whole run succeeds. The output may not be an input or
   the mapping.
 - `--dry-run` prints the changes against the current output and writes nothing.
-- `--version` prints the package version and the commit it was built from.
+- `-o` may be given once; a second `-o` is a usage error.
+- `--version` (or `-V`) prints `fergi <version>`, then `commit: <sha>` when the build knows it.
+- `fergi completion <shell>` prints a shell completion script.
 
 ## Errors and exit codes
 

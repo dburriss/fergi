@@ -25,7 +25,6 @@
     <None Include="../../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Args.fs" />
     <Compile Include="Io.fs" />
     <Compile Include="Shared.fs" />
     <Compile Include="ValidateCli.fs" />
@@ -34,7 +33,7 @@
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Argu" Version="6.*" />
+    <PackageReference Include="Flap" Version="0.2.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Fergi/Fergi.fsproj" />

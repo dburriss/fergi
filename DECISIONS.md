@@ -86,6 +86,36 @@ Structure follows eru's CLI: `Args.fs` (Argu unions), one `<Name>Cli.fs` per com
 
 See: `src/Fergi.Cli/`, `tests/Fergi.Cli.Tests/`.
 
+## The CLI parses with Flap, not Argu
+Date: 2026-12-14. Status: Accepted.
+
+Decision: `src/Fergi.Cli` uses Flap 0.2.1 (upgraded from 0.1.1 the same day; no code change was needed, and the eru migration guide, re-verified against Flap `70b643c`, still matches the layout). One slice per command
+(`ValidateCli`, `RunCli`): typed keys, a pure `map : Context -> Cmd`, and a `command io` with a handler that calls the
+existing `run io cmd`. `Program.fs` has a `Cli.root io` module and `run argv io` over `App.runWith`. `--help`/`-h` and
+`--version`/`-V` are flags only: the `version` command is gone and Flap's built-in `help` command is disabled
+(`Command.disableHelpSubcommand`). `fergi completion <shell>` is new (from `App.withCompletionCommand`).
+
+Why: Argu's union reflection blocks Native AOT (see the CLI entry above). With Flap the AOT build works: 8 MB on
+osx-arm64 (against about 78 MB self-contained), and `validate`, `run`, globs and JSONata `ensure` ran from it. Only the
+existing FSharp.Core and `Jsonata.Net.Native` trim warnings appear (`IL2104;IL3053`).
+
+Rejected:
+- **Keep Argu**: no AOT.
+- **Flap's explicit-match style** (`Command.tryParse`, a partial active pattern per slice): keeps the old shape, but we
+  would own completion, help/version rendering and exit codes.
+- **Writing through `ctx.Out`**: the commands keep using `Io` (so `CliTests` captures everything); `Program.run` builds
+  Flap's `RunIo` from the same `Io`, so help, version and usage errors are captured too.
+
+Behaviour changes: `--version` prints `fergi <version>` then `commit: <sha>` (was the bare version); usage errors and help
+are Flap's text and layout; `fergi version` and `fergi help` are now usage errors (exit 2); Argu's `ExactlyOnce` on `-o`
+is kept by hand (Flap takes the last of a repeated option, so the handler counts `-o` and refuses more than one).
+Exit codes are unchanged (0 ok, 1 errors, 2 usage). The updated eru guide says Flap's convention is 2 for a domain rejection too; we keep 1 for mapping and run errors because `docs/reference/cli.md` documents it and scripts may test for it.
+
+Revisit if: Flap's API changes (it is 0.x), or AOT is wired into the release (then add `PublishAot`,
+`InvariantGlobalization` and `WarningsNotAsErrors IL2104;IL3053` to a publish profile, and smoke-test Linux and Windows).
+
+See: `src/Fergi.Cli/`, `tests/Fergi.Cli.Tests/`.
+
 ## Ensure comes in flavours; the closure flavour is in-process only
 Date: 2026-10-16. Status: Accepted (closure and `jsonata` flavours built; `falid` is not).
 
@@ -229,8 +259,8 @@ Why:
 Rejected:
 - **A self-contained single-file binary first** (about 78 MB, one build per platform, needs a release pipeline
   with checksums). Still possible later as a GitHub release asset for people without .NET.
-- **Native AOT**: Argu's union reflection fails at runtime even with trimmer roots and an `rd.xml` (tested).
-  Revisit only with a hand-rolled parser and an AOT check of JSONata and the YAML adapter.
+- **Native AOT** (with Argu): its union reflection fails at runtime even with trimmer roots and an `rd.xml` (tested).
+  Superseded: the CLI moved to Flap and AOT works (see "The CLI parses with Flap").
 - **A separate version for the CLI**: the CLI and `Fergi` change together, so one number is
   less to explain. The `Fnode*` packages keep their own.
 

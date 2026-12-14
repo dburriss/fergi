@@ -1,35 +1,37 @@
 module Fergi.Cli.Program
 
-open Argu
-open Fergi.Cli.ValidateCli
-open Fergi.Cli.RunCli
-open Fergi.Cli.VersionCli
+open Flap
+open Fergi.Cli
 
-/// Parse and dispatch. A command is an active pattern over the parse result (see `ValidateCli`, `RunCli`).
-/// Split from `main` so the tests can run it against a temp directory and capture the output.
+/// The root command: `validate` and `run`. `--help` and `--version` are Flap's flags, not commands.
+/// The `Io` is closed over by each slice, so the tests can run the whole CLI against a temp directory.
+module Cli =
+    let root (io: Io) =
+        let version, commit = VersionCli.current ()
+        Command.create "fergi"
+        |> Command.version (VersionCli.text version commit)
+        |> Command.disableHelpSubcommand
+        |> Command.subcommandRequired
+        |> Command.subcommand (ValidateCli.command io)
+        |> Command.subcommand (RunCli.command io)
+        |> App.ofCommand
+        |> App.withCompletionCommand
+
+/// Parse and run. Flap's own output (help, version, usage errors) goes through the same `Io` as the commands' output,
+/// so the tests capture all of it. Split from `main` for that reason.
+let private lines (write: string -> unit) (s: string) =
+    for l in s.TrimEnd('\n').Split '\n' do write l
+
 let run (argv: string[]) (io: Io) : int =
-    let parser = ArgumentParser.Create<FergiArgs>(programName = "fergi")
-    try
-        // With CliPrefix.None Argu's own help flag is the bare word `help`; accept the usual spellings too.
-        let argv = argv |> Array.map (function "--help" | "-h" -> "help" | a -> a)
-        let parsed = parser.ParseCommandLine argv
-        match parsed with
-        | ValidateCmd cmd -> ValidateCli.run io cmd
-        | RunCmd cmd -> RunCli.run io cmd
-        | VersionCmd () -> VersionCli.run io
-        | _ ->
-            io.Err(parser.PrintUsage())
-            2
-    with
-    | :? ArguParseException as ex when ex.ErrorCode = ErrorCode.HelpText ->
-        io.Out ex.Message
-        0
-    | :? ArguParseException as ex ->
-        io.Err ex.Message
-        2
-    | ex ->
-        io.Err("fergi: unexpected error: " + ex.Message)
-        1
+    let flapIo: RunIo =
+        { Out = lines io.Out
+          Err = lines io.Err
+          Exit = fun code -> exit code
+          OnInterrupt = fun _ -> ignore
+          Env = fun k -> Option.ofObj (System.Environment.GetEnvironmentVariable k)
+          OutTty = not System.Console.IsOutputRedirected
+          ErrTty = not System.Console.IsErrorRedirected }
+    Cli.root io |> App.runWith flapIo (List.ofArray argv)
 
 [<EntryPoint>]
 let main argv = run argv Io.real

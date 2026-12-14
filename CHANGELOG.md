@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The command line is built on Flap instead of Argu. `--version` prints `fergi <version>` and the commit on a second
+  line; `--help` and `--version` are flags only (no `help` or `version` command). Usage and help text changed.
+
 ### Added
 
+- `fergi completion <shell>` prints a shell completion script.
 - `fergi` command line, packaged as the .NET tool `Fergi.Tool` (needs the .NET 8 runtime or newer): `validate` and
   `run` for mapping files, with named inputs, input lists with globs, one output, `--dry-run` and `--version`.
 - `Fergi` library: mapping builders, plans, policies and errors with positions, over the `Fnode` document core.
