@@ -36,7 +36,7 @@ block scalar (`expr: |`) or quote the whole expression.
 | JS / TS | `jsonata` (MIT, the reference implementation) | 2.2.2 |
 | Python | `jsonata-python` (pure Python) | 0.7.1 |
 
-Of the 90 cases in the suite, 73 give identical results on all three runtimes and 17 differ.
+Of the 148 cases in the suite, 127 give identical results on all three runtimes and 21 differ.
 
 ## The portable subset
 
@@ -45,7 +45,9 @@ filters, predicates, `$map`/`$filter`/`$reduce`, `$sum`/`$count`/`$max`/`$min`/`
 BMP text (`$join`, `$split`, `$substring*`, `$trim`, `$pad`, `$contains`, regex `$replace`/`$match`),
 `$merge`/`$spread`/`$each`/`$sift`/`$zip`/`$distinct`, object construction and grouping, the transform
 operator, conditionals, positional variables, `$formatNumber`, `$formatBase`, `$toMillis` and `$fromMillis`
-without a picture, key order, null handling, and singleton-array behaviour.
+without a picture, `$filter`, `$append`, `$reverse`, `$single`, `$lowercase`, `$formatInteger` with a digit
+picture, the URL and Base64 functions, `$eval`, `$error`/`$assert`, the order-by (`^`), wildcard (`*`, `**`),
+parent (`%`), `in`, `??` and `?:` operators, regex flags and groups, closures and partial application, key order, null handling, and singleton-array behaviour.
 
 ## Where they differ
 
@@ -61,8 +63,23 @@ Avoid these in a mapping that must behave the same everywhere.
 | `$sort` with equal keys | Python does not keep the input order; JS and .NET do. |
 | `$number("NaN")` | JS and .NET raise D3030, Python returns NaN. `$number("x")` is D3030 in JS and .NET but a plain `ValueError` in Python. |
 | `$base64encode` of non-ASCII | JS encodes Latin-1, Python and .NET UTF-8. |
-| Date pictures | `$fromMillis(0, '[Y0001]-[M01]-[D01]')` is right in JS and Python; .NET applies C# format strings. |
+| Date pictures | `$fromMillis(0, '[Y0001]-[M01]-[D01]')` is right in JS and Python; .NET applies C# format strings. With a timezone argument (`$fromMillis(0, '[H01]:[m01]', '+0100')`) .NET returns the garbage `[101]:[001]` without an error. |
+| `$toMillis` with a picture | `$toMillis('2026-01-02', '[Y0001]-[M01]-[D01]')` works in JS and Python; .NET raises `D3136`. Without a picture (ISO 8601, with or without an offset) it is portable. |
+| `$formatInteger` with words | `$formatInteger(12, 'w')` is `twelve` in JS and Python; .NET raises `N0004` (not implemented). Digit pictures such as `'#,##0'` are portable. |
+| `$parseInteger` | Works in JS and Python; .NET raises `N0004` (not implemented). |
 | Null versus undefined at the top level | Python cannot tell a null result from no result; inside an expression it can. |
+
+## Native AOT
+
+The released `fergi` binaries are Native AOT, and `Jsonata.Net.Native` produces trim warnings (IL2104) there. The
+suite was run against an AOT build of the .NET runner (osx-arm64, 2026-12-15): all 148 cases, and an earlier probe of
+61 further expressions, gave the same results as the JIT build. Only osx-arm64 was run this way; Linux, Windows and
+the full CLI binary were not. The suite is not run on AOT in CI. To repeat it, publish `tests/jsonata-conformance/dotnet`
+with `PublishAot` (and `InvariantGlobalization`) and run the binary with `cases.json` and an output path, then compare
+with `observed/dotnet.json`.
+
+The .NET gaps above (`N0004`, `D3136`, the picture handling) are the same under JIT and AOT: they are library limits,
+not AOT effects.
 
 ## Runaway expressions
 

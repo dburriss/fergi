@@ -1349,6 +1349,2135 @@
     }
    },
    "note": "JS and Python only stop it through the timeout we set (D1012); .NET stops it with its built-in limit (U1001). Without guardrails JS and Python never return."
+  },
+  {
+   "id": "trim",
+   "expr": "$trim(s)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "Ada"
+   }
+  },
+  {
+   "id": "lowercase",
+   "expr": "$lowercase('ÀB')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "àb"
+   }
+  },
+  {
+   "id": "substring-bmp",
+   "expr": "$substring('hello',1,3)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "ell"
+   }
+  },
+  {
+   "id": "substring-neg",
+   "expr": "$substring('hello',-3)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "llo"
+   }
+  },
+  {
+   "id": "replace-str-limit",
+   "expr": "$replace('a-b-c','-','+',2)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "a+b+c"
+   }
+  },
+  {
+   "id": "replace-fn",
+   "expr": "$replace('abc',/b/,function($m){'X'})",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "aXc"
+   }
+  },
+  {
+   "id": "filter-fn",
+   "expr": "$filter([1,2,3,4], function($v){$v>2})",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "map-index",
+   "expr": "$map(['a','b'], function($v,$i){$i&$v})",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "0a",
+     "1b"
+    ]
+   }
+  },
+  {
+   "id": "append",
+   "expr": "$append([1],[2,3])",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "reverse",
+   "expr": "$reverse([1,2,3])",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     3,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "shuffle-count",
+   "expr": "$count($shuffle([1,2,3]))",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 3
+   }
+  },
+  {
+   "id": "not",
+   "expr": "$not(true)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": false
+   }
+  },
+  {
+   "id": "single",
+   "expr": "$single(xs, function($v){$v.k='a'})",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": {
+     "k": "a",
+     "v": 1
+    }
+   }
+  },
+  {
+   "id": "sort-fn-desc",
+   "expr": "$sort(n, function($a,$b){$a<$b})",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     3,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "sort-obj-fn",
+   "expr": "$sort(xs,function($a,$b){$a.v<$b.v}).k",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "b",
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "order-by",
+   "expr": "xs^(>v).k",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "b",
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "wildcard",
+   "expr": "o.*.b",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "descendant",
+   "expr": "**.b",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "parent",
+   "expr": "xs.k.%",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "in",
+   "expr": "2 in n",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": true
+   }
+  },
+  {
+   "id": "coalesce",
+   "expr": "nope ?? 'd'",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "d"
+   }
+  },
+  {
+   "id": "elvis",
+   "expr": "nope ?: 'd'",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "d"
+   }
+  },
+  {
+   "id": "match-flags",
+   "expr": "$match('ABC',/b/i).match",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "B"
+   }
+  },
+  {
+   "id": "match-groups",
+   "expr": "$match('a1b2',/([a-z])(\\d)/).groups",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "a",
+     "1",
+     "b",
+     "2"
+    ]
+   }
+  },
+  {
+   "id": "split-regex",
+   "expr": "$split('a1b2c',/\\d/)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "a",
+     "b",
+     "c"
+    ]
+   }
+  },
+  {
+   "id": "split-limit",
+   "expr": "$split('a,b,c',',',2)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "id": "contains-regex",
+   "expr": "$contains('abc',/b/)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": true
+   }
+  },
+  {
+   "id": "pad-right",
+   "expr": "$pad('x',3,'*')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "x**"
+   }
+  },
+  {
+   "id": "formatInteger",
+   "expr": "$formatInteger(1234,'#,##0')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "1,234"
+   }
+  },
+  {
+   "id": "formatInteger-words",
+   "expr": "$formatInteger(12,'w')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "divergent": true,
+   "expect": {
+    "js": {
+     "kind": "value",
+     "value": "twelve"
+    },
+    "python": {
+     "kind": "value",
+     "value": "twelve"
+    },
+    "dotnet": {
+     "kind": "error",
+     "code": "N0004"
+    }
+   },
+   "note": "Jsonata.Net.Native does not implement the word pictures of $formatInteger ('w', 'W', 'Ww'): it raises N0004. JS and Python give 'twelve'. Digit pictures like '#,##0' are portable."
+  },
+  {
+   "id": "parseInteger",
+   "expr": "$parseInteger('1,234','#,##0')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "divergent": true,
+   "expect": {
+    "js": {
+     "kind": "value",
+     "value": 1234
+    },
+    "python": {
+     "kind": "value",
+     "value": 1234
+    },
+    "dotnet": {
+     "kind": "error",
+     "code": "N0004"
+    }
+   },
+   "note": "Jsonata.Net.Native does not implement $parseInteger: it raises N0004. JS and Python parse the picture."
+  },
+  {
+   "id": "formatNumber-percent",
+   "expr": "$formatNumber(0.5,'0%')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "50%"
+   }
+  },
+  {
+   "id": "fromMillis-tz",
+   "expr": "$fromMillis(0,'[H01]:[m01]','+0100')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "divergent": true,
+   "expect": {
+    "js": {
+     "kind": "value",
+     "value": "01:00"
+    },
+    "python": {
+     "kind": "value",
+     "value": "01:00"
+    },
+    "dotnet": {
+     "kind": "value",
+     "value": "[101]:[001]"
+    }
+   },
+   "note": "The .NET library does not read the XPath picture or the timezone argument; it applies C# format strings, so [H01]:[m01] comes out as the garbage '[101]:[001]' with no error. Same cause as fromMillis-picture."
+  },
+  {
+   "id": "toMillis-picture",
+   "expr": "$toMillis('2026-01-02','[Y0001]-[M01]-[D01]')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "divergent": true,
+   "expect": {
+    "js": {
+     "kind": "value",
+     "value": 1767312000000
+    },
+    "python": {
+     "kind": "value",
+     "value": 1767312000000
+    },
+    "dotnet": {
+     "kind": "error",
+     "code": "D3136"
+    }
+   },
+   "note": "Jsonata.Net.Native does not support the picture argument of $toMillis: it raises D3136. JS and Python parse the date with the picture."
+  },
+  {
+   "id": "toMillis-offset",
+   "expr": "$toMillis('2026-01-02T03:04:05+02:00')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 1767315845000
+   }
+  },
+  {
+   "id": "millis-type",
+   "expr": "$type($millis())",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "number"
+   }
+  },
+  {
+   "id": "base64decode",
+   "expr": "$base64decode('aGk=')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "hi"
+   }
+  },
+  {
+   "id": "encodeUrlComponent",
+   "expr": "$encodeUrlComponent('a b&c')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "a%20b%26c"
+   }
+  },
+  {
+   "id": "encodeUrl",
+   "expr": "$encodeUrl('http://x/a b')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "http://x/a%20b"
+   }
+  },
+  {
+   "id": "decodeUrl",
+   "expr": "$decodeUrl('a%20b')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "a b"
+   }
+  },
+  {
+   "id": "eval",
+   "expr": "$eval('1+2')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 3
+   }
+  },
+  {
+   "id": "error-fn",
+   "expr": "$error('boom')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "error",
+    "code": "D3137"
+   }
+  },
+  {
+   "id": "assert-fn",
+   "expr": "$assert(false,'no')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "error",
+    "code": "D3141"
+   }
+  },
+  {
+   "id": "type-all",
+   "expr": "[$type(1),$type('a'),$type(null),$type([]),$type({}),$type(true),$type($string)]",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "number",
+     "string",
+     "null",
+     "array",
+     "object",
+     "boolean",
+     "function"
+    ]
+   }
+  },
+  {
+   "id": "lookup-nested",
+   "expr": "$lookup(o,'a')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": {
+     "b": 1
+    }
+   }
+  },
+  {
+   "id": "exists-nested",
+   "expr": "$exists(o.a)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": true
+   }
+  },
+  {
+   "id": "keys-array",
+   "expr": "$keys(xs)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "k",
+     "v"
+    ]
+   }
+  },
+  {
+   "id": "number-bool",
+   "expr": "$number(true)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 1
+   }
+  },
+  {
+   "id": "boolean-array",
+   "expr": "$boolean(xs)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": true
+   }
+  },
+  {
+   "id": "closure",
+   "expr": "( $mk:=function($n){function($x){$x+$n}}; $mk(2)(3) )",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 5
+   }
+  },
+  {
+   "id": "partial",
+   "expr": "( $add:=function($a,$b){$a+$b}; $add(1,?)(5) )",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 6
+   }
+  },
+  {
+   "id": "lambda-signature",
+   "expr": "( $f:=function($x)<n:n>{$x*2}; $f(2) )",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 4
+   }
+  },
+  {
+   "id": "string-compare",
+   "expr": "['a'<'b','B'<'a']",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "id": "sum-path",
+   "expr": "$sum(xs.v)",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": 3
+   }
+  },
+  {
+   "id": "zip-three",
+   "expr": "$zip([1,2],[3,4],[5,6])",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     [
+      1,
+      3,
+      5
+     ],
+     [
+      2,
+      4,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "each-keys",
+   "expr": "$each(o,function($v,$k){$k})",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": [
+     "a",
+     "c"
+    ]
+   }
+  },
+  {
+   "id": "transform-update",
+   "expr": "$ ~> |xs|{'z':1},['v']|",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": {
+     "xs": [
+      {
+       "k": "a",
+       "z": 1
+      },
+      {
+       "k": "b",
+       "z": 1
+      }
+     ],
+     "s": "  Ada  ",
+     "n": [
+      3,
+      1,
+      2
+     ],
+     "o": {
+      "a": {
+       "b": 1
+      },
+      "c": {
+       "b": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "string-quote",
+   "expr": "$string('a\"b')",
+   "ctx": {
+    "xs": [
+     {
+      "k": "a",
+      "v": 1
+     },
+     {
+      "k": "b",
+      "v": 2
+     }
+    ],
+    "s": "  Ada  ",
+    "n": [
+     3,
+     1,
+     2
+    ],
+    "o": {
+     "a": {
+      "b": 1
+     },
+     "c": {
+      "b": 2
+     }
+    }
+   },
+   "expect": {
+    "kind": "value",
+    "value": "a\"b"
+   }
   }
  ],
  "libraries": {
