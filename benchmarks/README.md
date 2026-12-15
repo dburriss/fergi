@@ -35,7 +35,8 @@ document has `Entries` ports and `Entries` labels: 10 is a few dozen lines, 1000
 | `MappingBenchmarks` | The engine over in-memory documents (`Loader.ofNodes`): reading a mapping file (YAML, JSON), `toNode`, `validate`, `run`, `plan`, a run with JSONata, a `collect` over many inputs. No IO. | `Entries` 10, 1000 (also the number of files `collect` reads) |
 | `FilesBenchmarks` | The same runs over files on disk: loading one YAML or JSON file, a run reading two files, a run that also writes the output, a run reading a list of files. | `Entries` 10, 1000; `Services` 10, 200 |
 | `CliBenchmarks` | `Program.run` in this process, on real files: `version`, `validate`, `run` (YAML and JSON), `--dry-run`, JSONata, `-l` with a glob. Excludes process start. | `Entries`, `Services` as above |
-| `ColdStartBenchmarks` | `dotnet Fergi.Cli.dll` as a new process per call (`version`, `validate`, `run`, JSONata): what a script or CI step pays per call, runtime start and JIT included. 15 iterations, one process each. | none |
+| `ColdStartBenchmarks` | `dotnet Fergi.Cli.dll` as a new process per call (`version`, `validate`, `run`, JSONata): what a script or CI step pays per call, runtime start and JIT included. 15 iterations, one process each. | `Entries` 10, 1000 |
+| `ColdStartAotBenchmarks` | The same calls against the Native AOT binary (publish it first, see below). | `Entries` 10, 1000 |
 
 The mapping is `deploy.yaml`-like: layer two documents, merge ports by name, copy, default, rename, drop and a
 `join`. The JSONata variant adds `$sum(ports.port)` and a JSONata ensure. The list runs use a `collect` that
@@ -47,43 +48,66 @@ matter for `Version`, `Validate` or the file-form reads. Those rows come out the
 
 ## A sample run
 
-Apple M5 Pro, macOS, .NET 8.0.31 (`--job short`, so treat the errors as wide). Mean time per call.
+Apple M5 Pro, macOS, .NET 10.0.16 (`--job short`, so treat the errors as wide). Mean time per call. The
+earlier numbers were on .NET 8.0.31.
 
 | Benchmark | Entries 10 | Entries 1000 |
 |---|---:|---:|
-| Parse JSON | 9 µs | 2.8 ms |
-| Parse YAML | 28 µs | 6.2 ms |
-| Print JSON | 1.5 µs | 0.17 ms |
-| Print YAML | 20 µs | 1.8 ms |
-| Mapping `run`, in memory | 16 µs | 2.0 ms |
-| Mapping `run` with JSONata | 20 µs | 2.4 ms |
-| Mapping `validate` | 0.3 µs | 0.3 µs |
-| Read mapping file (YAML / JSON) | 25 / 11 µs | 25 / 11 µs |
-| `run` over two files on disk | 85 µs | 8.7 ms |
-| `run` over two files, then write | 170 µs | 10.7 ms |
+| Parse JSON | 10 µs | 3.0 ms |
+| Parse YAML | 25 µs | 6.1 ms |
+| Print JSON | 1.5 µs | 0.16 ms |
+| Print YAML | 17 µs | 1.7 ms |
+| Mapping `run`, in memory | 15 µs | 1.8 ms |
+| Mapping `run` with JSONata | 18 µs | 2.2 ms |
+| Mapping `validate` | 0.2 µs | 0.2 µs |
+| Read mapping file (YAML / JSON) | 22 / 10 µs | 22 / 10 µs |
+| `run` over two files on disk | 83 µs | 8.5 ms |
+| `run` over two files, then write | 160 µs | 10.6 ms |
 
 | Benchmark | 10 files | 200 files |
 |---|---:|---:|
-| `collect` in memory (3 ports each) | 9 µs | not run (1000: 1.7 ms) |
-| `collect` over files on disk | 0.3 ms | 8.9 ms |
-| CLI `run -l` with a glob, in process | 0.7 ms | 9.8 ms |
+| `collect` in memory (3 ports each) | 8 µs | not run (1000: 1.5 ms) |
+| `collect` over files on disk | 0.3 ms | 8 ms |
+| CLI `run -l` with a glob, in process | 0.6 ms | 9.1 ms |
 
-| Cold start (`dotnet Fergi.Cli.dll`) | Mean |
-|---|---:|
-| `version` | 87 ms |
-| `validate` | 124 ms |
-| `run` | 135 ms |
-| `run` with JSONata | 151 ms |
+Cold start, one new process per call, 15 iterations (`ColdStartBenchmarks` is `dotnet Fergi.Cli.dll`,
+`ColdStartAotBenchmarks` is the Native AOT binary, osx-arm64). `Entries` is the size of the service document.
+
+| Cold start | JIT, 10 | AOT, 10 | JIT, 1000 | AOT, 1000 |
+|---|---:|---:|---:|---:|
+| `version` | 85 ms | 22 ms | 88 ms | 21 ms |
+| `validate` | 122 ms | 16 ms | 125 ms | 21 ms |
+| `run` | 146 ms | 27 ms | 167 ms | 36 ms |
+| `run` with JSONata | 162 ms | 20 ms | 184 ms | 33 ms |
 
 What the numbers say, for this workload:
 
 - Time grows linearly with document size, and parsing dominates a run: YAML costs about twice JSON to read and
-  more than ten times to print.
-- JSONata adds about 25% to a small run (the runtime is already loaded in the CLI) and costs about 15 ms
-  more in a cold process, mostly loading `Jsonata.Net.Native`.
-- A single CLI call is almost all process start: `version`, which does nothing, takes 87 ms of the 135 ms a
+  about ten times to print.
+- JSONata adds about 20% to a small in-process run (the runtime is already loaded in the CLI) and about 15 ms
+  more in a cold JIT process, mostly loading `Jsonata.Net.Native`. In the AOT binary it costs almost nothing.
+- A single JIT CLI call is mostly process start: `version`, which does nothing, takes 85 ms of the 146 ms a
   small `run` costs. Running many mappings from one process (the library, or one `fergi` call per many files
   with `-l`) pays that once.
+- The AOT binary removes most of that: 15 to 27 ms for a small call, 4 to 8 times faster than JIT. The
+  `version` row is no lower than `validate` because the floor (about 15 to 20 ms, process start and code
+  signature check on macOS) is below what the short job can resolve; read these four as "about 20 ms".
+- AOT also wins on the mapping work in a one-shot process. Going from 10 to 1000 entries adds about 21 ms to a
+  JIT `run` (code is compiled as it is first used, unoptimised) and about 10 ms to the AOT one. The in-process
+  suites above are JIT after warm-up, where the same 1000-entry `run` takes 1.8 ms; a long-lived process
+  that runs many mappings would not gain from AOT, only a short-lived one does.
+
+## Running the AOT suite
+
+`ColdStartAotBenchmarks` needs the binary published first. It is not built by `dotnet build`:
+
+```sh
+dotnet publish src/Fergi.Cli/Fergi.Cli.fsproj -c Release -r osx-arm64 -p:FergiAot=true -o src/Fergi.Cli/bin/aot
+dotnet run -c Release --project benchmarks/Fergi.Benchmarks -- --filter '*ColdStart*'
+```
+
+Use your own runtime identifier (`linux-x64`, `win-x64`, ...). `FERGI_AOT_BIN` points the suite at a binary
+elsewhere, for example one from a GitHub Release.
 
 ## Adding a benchmark
 

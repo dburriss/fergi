@@ -7,7 +7,7 @@
 // Every section shows the computation expression (CE) form; docs/reference/mapping.md shows the plain-data equivalent.
 
 #r "../src/Fergi.Cli/bin/Release/net10.0/Fnode.Core.dll"
-#r "../src/Fergi/bin/Release/net8.0/Fergi.dll"
+#r "../src/Fergi/bin/Release/net10.0/Fergi.dll"
 
 open Fnode
 open Fergi
