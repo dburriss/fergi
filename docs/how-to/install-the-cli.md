@@ -67,4 +67,4 @@ dotnet run --project src/Fergi.Cli -c Release -- --version
 ```
 
 To install your local build as a global tool, see
-[how to build and test Fergi](build-and-test.md#install-a-local-build-of-the-tool).
+[CONTRIBUTING.md](../../CONTRIBUTING.md#install-a-local-build-of-the-tool).

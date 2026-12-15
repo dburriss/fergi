@@ -96,9 +96,6 @@ message and, for files, the line and column. For a step-by-step version see the
 - [Edit one document in F#](docs/how-to/edit-a-document.md)
 - [Merge documents in F#](docs/how-to/merge-documents.md)
 - [Save and load a mapping file in F#](docs/how-to/use-mapping-files.md)
-- [Build and test Fergi](docs/how-to/build-and-test.md)
-- [Release the Fergi packages](docs/how-to/release-packages.md)
-- [Release the GitHub Action](docs/how-to/release-the-github-action.md)
 
 ### Reference
 - [Mapping and library API](docs/reference/mapping.md)
@@ -115,6 +112,7 @@ message and, for files, the line and column. For a step-by-step version see the
 
 ### Project
 - [benchmarks/README.md](benchmarks/README.md): BenchmarkDotNet suites for parsing, mapping, files and the CLI
+- [CONTRIBUTING.md](CONTRIBUTING.md): build, test and release
 - [STATUS.md](STATUS.md): current state and what is next
 - [CHANGELOG.md](CHANGELOG.md)
 
