@@ -56,7 +56,7 @@ usage; see the [CLI reference](cli.md)).
 Each release of the action pins the `fergi` version it downloads (`FERGI_TOOL_VERSION` in `action.yml`) and the
 mapping `version:` it adds to inline mappings (`FERGI_MAPPING_VERSION`). Neither is an input. Changing either is a
 deliberate release step; a change of the mapping version is a new major version of the action. See
-[the decision](../../DECISIONS.md) and [how to release](../how-to/build-test-and-release.md).
+[the decision](../../DECISIONS.md) and [how to release the action](../how-to/release-the-github-action.md).
 
 ## Platforms
 

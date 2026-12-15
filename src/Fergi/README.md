@@ -99,7 +99,7 @@ JSONata expressions are in the separate [`Fergi.Jsonata`](https://www.nuget.org/
 - [Your first mapping](https://github.com/dburriss/fergi/blob/main/docs/tutorials/first-mapping.md)
 - [Mapping and library API reference](https://github.com/dburriss/fergi/blob/main/docs/reference/mapping.md)
 - [Merge documents](https://github.com/dburriss/fergi/blob/main/docs/how-to/merge-documents.md) and [edit one document](https://github.com/dburriss/fergi/blob/main/docs/how-to/edit-a-document.md)
-- [Write and read mapping files](https://github.com/dburriss/fergi/blob/main/docs/how-to/use-mapping-files.md)
+- [Save and load a mapping file](https://github.com/dburriss/fergi/blob/main/docs/how-to/use-mapping-files.md)
 - [Fable support](https://github.com/dburriss/fergi/blob/main/docs/fable.md)
 
 MIT licensed. Source and issues: [github.com/dburriss/fergi](https://github.com/dburriss/fergi).

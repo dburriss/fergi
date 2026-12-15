@@ -128,4 +128,4 @@ You can also skip mappings and call the pieces yourself: parse with an adapter, 
 ## Mapping file format
 
 Versioned (`version: 1`), one key per rule. The JSON Schema is [mapping.schema.json](../mapping.schema.json).
-See [how to write and read mapping files](../how-to/use-mapping-files.md).
+See [how to save and load a mapping file](../how-to/use-mapping-files.md).

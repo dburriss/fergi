@@ -4,7 +4,7 @@
 `help` or `version` commands, only the flags. It reads YAML or
 JSON (by extension), registers the built-ins and `jsonata`, and writes one output file.
 
-To install and try it, see [how to run a mapping from the command line](../how-to/use-the-cli.md).
+To install it, see [how to install the command line](../how-to/install-the-cli.md); to use it, [how to run a mapping from the command line](../how-to/use-the-cli.md).
 
 ## Commands
 

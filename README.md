@@ -86,14 +86,19 @@ message and, for files, the line and column. For a step-by-step version see the
 - [Your first mapping](docs/tutorials/first-mapping.md)
 
 ### How-to guides
-- [Edit one document](docs/how-to/edit-a-document.md)
-- [Merge documents](docs/how-to/merge-documents.md)
-- [Build one document from many files](docs/how-to/aggregate-files.md)
-- [Write and read mapping files](docs/how-to/use-mapping-files.md)
+- [Install the command line](docs/how-to/install-the-cli.md)
 - [Run a mapping from the command line](docs/how-to/use-the-cli.md)
+- [Build one document from many files](docs/how-to/aggregate-files.md)
+- [Validate a mapping](docs/how-to/validate-a-mapping.md)
+- [Use JSONata expressions in a mapping](docs/how-to/use-jsonata.md)
 - [Run a mapping in GitHub Actions](docs/how-to/use-the-github-action.md)
-- [Use JSONata expressions](docs/how-to/use-jsonata.md)
-- [Build, test and release](docs/how-to/build-test-and-release.md)
+- [Map many files in GitHub Actions, one output each](docs/how-to/map-many-files-in-github-actions.md)
+- [Edit one document in F#](docs/how-to/edit-a-document.md)
+- [Merge documents in F#](docs/how-to/merge-documents.md)
+- [Save and load a mapping file in F#](docs/how-to/use-mapping-files.md)
+- [Build and test Fergi](docs/how-to/build-and-test.md)
+- [Release the Fergi packages](docs/how-to/release-packages.md)
+- [Release the GitHub Action](docs/how-to/release-the-github-action.md)
 
 ### Reference
 - [Mapping and library API](docs/reference/mapping.md)
