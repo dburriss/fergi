@@ -125,8 +125,11 @@ jobs:
           test ! -e "$RUNNER_TEMP/dry"
           test -z "$PATHS"
 
-      # The steps below must fail. continue-on-error keeps the job going and the outcome is checked.
-      - name: Both mapping and mapping-file
+      # The steps below must fail. continue-on-error keeps the job going and the outcome is checked, so each leaves
+      # red `error` annotations on a green job; that is expected. They are named "Expected failure: ..." for that reason.
+      - name: Note on the expected failures
+        run: echo "::notice::The next six steps are expected to fail. Their error annotations are the test; the check after them asserts every one failed."
+      - name: "Expected failure: both mapping and mapping-file"
         id: both
         continue-on-error: true
         uses: ./
@@ -134,7 +137,7 @@ jobs:
           mapping: "inputs: []"
           mapping-file: examples/data/mappings/service.yaml
           output: ${{ runner.temp }}/never.yaml
-      - name: for-each without a {name} in output
+      - name: "Expected failure: for-each without a {name} in output"
         id: noname
         continue-on-error: true
         uses: ./
@@ -144,7 +147,7 @@ jobs:
           for-each-input: service
           inputs: org=examples/data/org.yaml
           output: ${{ runner.temp }}/never.yaml
-      - name: for-each with files of the same name in different folders
+      - name: "Expected failure: for-each with files of the same name in different folders"
         id: collide
         continue-on-error: true
         uses: ./
@@ -156,7 +159,7 @@ jobs:
           for-each-input: service
           inputs: org=examples/data/org.yaml
           output: ${{ runner.temp }}/collide/{name}.yaml
-      - name: for-each with no match
+      - name: "Expected failure: for-each with no match"
         id: nomatch
         continue-on-error: true
         uses: ./
@@ -166,14 +169,14 @@ jobs:
           for-each-input: service
           inputs: org=examples/data/org.yaml
           output: ${{ runner.temp }}/nomatch/{name}.yaml
-      - name: A broken mapping
+      - name: "Expected failure: a broken mapping"
         id: broken
         continue-on-error: true
         uses: ./
         with:
           mapping-file: examples/data/mappings/broken.yaml
           output: ${{ runner.temp }}/never.yaml
-      - name: One bad file among good ones
+      - name: "Expected failure: one bad file among good ones"
         id: partial
         continue-on-error: true
         uses: ./
@@ -185,7 +188,7 @@ jobs:
           for-each-input: service
           inputs: org=examples/data/org.yaml
           output: ${{ runner.temp }}/partial/{name}.yaml
-      - name: Check each of those failed, and the good files were still written
+      - name: Check each expected failure failed, and the good files were still written
         env:
           OUTCOMES: ${{ steps.both.outcome }} ${{ steps.noname.outcome }} ${{ steps.collide.outcome }} ${{ steps.nomatch.outcome }} ${{ steps.broken.outcome }} ${{ steps.partial.outcome }}
         run: |
