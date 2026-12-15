@@ -48,10 +48,10 @@ jobs:
       - name: Test
         run: dotnet test Fergi.slnx --configuration Release --no-build --verbosity normal
 
-      # Fergi and Fergi.Tool share one version. Fergi.Jsonata is not published (spike; the tool bundles it). The Fnode* packages are released separately.
+      # Fergi, Fergi.Jsonata and Fergi.Tool share one version. The Fnode* packages are released separately.
       - name: Pack
         run: |
-          for project in src/Fergi/Fergi.fsproj src/Fergi.Cli/Fergi.Cli.fsproj; do
+          for project in src/Fergi/Fergi.fsproj src/Fergi.Jsonata/Fergi.Jsonata.fsproj src/Fergi.Cli/Fergi.Cli.fsproj; do
             dotnet pack "$project" \
               --configuration Release \
               --no-build \
@@ -61,7 +61,7 @@ jobs:
 
       - name: Check the package versions
         run: |
-          for id in Fergi Fergi.Tool; do
+          for id in Fergi Fergi.Jsonata Fergi.Tool; do
             test -f "./artifacts/$id.${{ steps.version.outputs.version }}.nupkg" || { echo "::error::missing $id ${{ steps.version.outputs.version }}"; exit 1; }
           done
 

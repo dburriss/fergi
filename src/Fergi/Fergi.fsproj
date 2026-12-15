@@ -16,7 +16,7 @@
     <Description>Fergi: selectors, document operations and patches over the Fnode core. Pure and Fable-safe.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ErrorCodes.fs" />

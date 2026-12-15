@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Fergi.Jsonata` is published to NuGet as its own package (it was only bundled in `Fergi.Tool`).
+- A README for each package (`Fergi`, `Fergi.Jsonata`, `Fergi.Tool`) with working links.
+
 ### Changed
 
 - Everything targets net10.0 (`Fergi.Jsonata`, the tests, the tools); `Fergi` is `netstandard2.0` and `net10.0`.
@@ -27,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `fergi` command line, packaged as the .NET tool `Fergi.Tool` (needs the .NET 10 runtime or newer): `validate` and
   `run` for mapping files, with named inputs, input lists with globs, one output, `--dry-run` and `--version`.
 - `Fergi` library: mapping builders, plans, policies and errors with positions, over the `Fnode.Core` document core.
-- JSONata computed values and `ensure` predicates for mappings, bundled in `Fergi.Tool` (`Fergi.Jsonata` is not published yet).
+- JSONata computed values and `ensure` predicates for mappings, bundled in `Fergi.Tool`.
 - GitHub Action (`action.yml`, `uses: dburriss/fergi@v1`): runs a mapping, inline or from a file, in a working
   directory, with inputs, input lists and one output; `for-each` runs it once per matched file in one step
   (`output` is a `{name}` / `{dir}` template). Each release pins the `fergi` version it installs.
